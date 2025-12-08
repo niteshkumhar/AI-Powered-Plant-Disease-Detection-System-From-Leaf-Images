@@ -1,0 +1,11 @@
+Flask==2.3.2
+Flask-SQLAlchemy==2.5.1
+Flask-Login==0.6.2
+Flask-Admin==1.6.0
+tensorflow
+Pillow
+numpy
+Werkzeug==2.3.4
+email-validator==2.0.0.post2
+scipy
+WTForms==2.3.3

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Welcome, {{ current_user.email }}!</h2>
+<p>Upload a leaf image to get started.</p>
+
+<div class="card my-4">
+    <div class="card-body">
+        <h5 class="card-title">New Prediction</h5>
+        <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <input type="file" class="form-control" name="file" required>
+            </div>
+            <button type="submit" class="btn btn-success">Upload and Predict</button>
+        </form>
+    </div>
+</div>
+
+<h3>Your Prediction History</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Prediction</th>
+            <th>Confidence</th>
+            <th>Date</th>
+            <th>Feedback</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pred in history %}
+        <tr>
+            <td><img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}" width="100"></td>
+            <td><a href="{{ url_for('disease_info', disease_name=pred.prediction_text) }}">{{ pred.prediction_text.replace('___', ' ').replace('_', ' ') }}</a></td>
+            <td>{{ "%.2f"|format(pred.confidence * 100) }}%</td>
+            <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if pred.feedback %}
+                    {{ pred.feedback }}
+                {% else %}
+                    <form action="{{ url_for('feedback', prediction_id=pred.id) }}" method="post" class="d-flex">
+                        <button type="submit" name="feedback" value="Correct" class="btn btn-sm btn-outline-success me-2">✔</button>
+                        <button type="submit" name="feedback" value="Incorrect" class="btn btn-sm btn-outline-danger">✖</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center">No predictions yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

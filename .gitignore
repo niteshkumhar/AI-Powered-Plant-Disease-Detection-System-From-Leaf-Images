@@ -1,0 +1,24 @@
+# --- System & Python Junk ---
+venv/
+__pycache__/
+instance/
+.pytest_cache/
+*.pyc
+*.pyo
+
+# --- Databases (Security Risk) ---
+*.db
+*.sqlite3
+
+# --- The Heavy Dataset (Host on Kaggle) ---
+New Plant Diseases Dataset(Augmented)/
+
+# --- User Uploads (Runtime data, keep this local) ---
+static/uploads/*
+!static/uploads/.gitkeep
+
+# --- Large Model Files (Check size!) ---
+# If your model file is >100MB, uncomment the lines below and host it on Drive/Kaggle
+# *.h5
+# *.pt
+# *.keras

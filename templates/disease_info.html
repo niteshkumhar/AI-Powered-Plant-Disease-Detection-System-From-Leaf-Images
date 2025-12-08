@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Disease Information{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h2>{{ info.disease_name }}</h2>
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">Symptoms</h5>
+        <p class="card-text">{{ info.symptoms }}</p>
+
+        <h5 class="card-title mt-4">Cause</h5>
+        <p class="card-text">{{ info.cause }}</p>
+
+        <h5 class="card-title mt-4">Recommended Treatment</h5>
+        <p class="card-text">{{ info.treatment }}</p>
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
