@@ -1,55 +1,132 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard{% endblock %}
-{% block content %}
-<h2>Welcome, {{ current_user.email }}!</h2>
-<p>Upload a leaf image to get started.</p>
 
-<div class="card my-4">
-    <div class="card-body">
-        <h5 class="card-title">New Prediction</h5>
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold text-dark">Welcome, {{ current_user.email }}!</h2>
+<p class="text-secondary">Upload a leaf image to get started.</p>
+
+<div class="card my-4 border-0 shadow-sm rounded-4">
+    <div class="card-body p-4">
+        <h5 class="card-title fw-bold mb-4">New Prediction</h5>
+        
         <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
-            <div class="mb-3">
-                <input type="file" class="form-control" name="file" required>
+            
+            <div class="mb-4">
+                <label for="image" class="form-label fw-bold text-dark">Select Leaf Photo</label>
+                <div class="input-group shadow-sm">
+                    <input type="file" class="form-control" name="image" id="image" 
+                           accept=".jpg, .jpeg, .png" required>
+                </div>
+                <div class="form-text mt-2 text-muted">
+                    <i class="fas fa-info-circle me-1 text-success"></i> 
+                    Supports: <strong>PNG, JPEG, JPG</strong> (Max 5MB)
+                </div>
             </div>
-            <button type="submit" class="btn btn-success">Upload and Predict</button>
+
+            <button type="submit" class="btn btn-success px-4 py-2 fw-bold rounded-pill">
+                <i class="fas fa-search me-2"></i> Upload and Predict
+            </button>
         </form>
     </div>
 </div>
 
-<h3>Your Prediction History</h3>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Image</th>
-            <th>Prediction</th>
-            <th>Confidence</th>
-            <th>Date</th>
-            <th>Feedback</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for pred in history %}
-        <tr>
-            <td><img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}" width="100"></td>
-            <td><a href="{{ url_for('disease_info', disease_name=pred.prediction_text) }}">{{ pred.prediction_text.replace('___', ' ').replace('_', ' ') }}</a></td>
-            <td>{{ "%.2f"|format(pred.confidence * 100) }}%</td>
-            <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
-            <td>
-                {% if pred.feedback %}
-                    {{ pred.feedback }}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-success bg-opacity-10 border-0 py-3">
+                <h5 class="card-title fw-bold mb-0 text-success">
+                    <i class="fas fa-columns me-2"></i>Comparison Tracker
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('compare') }}" method="post" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        <div class="col-md-6 border-end">
+                            <label class="form-label fw-bold text-dark">Step 1: Compare with Previous Scan</label>
+                            <select name="previous_scan_id" class="form-select bg-light border-0 mb-3 rounded-3" required>
+                                <option value="" disabled selected>-- Select a Previous Scan --</option>
+                                {% for pred in history %}
+                                    <option value="{{ pred.id }}">
+                                        {{ pred.timestamp.strftime('%Y-%m-%d') }} - {{ pred.prediction_text.replace('___', ' ') }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text text-muted">Select a past scan to see if the plant is recovering.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="image" class="form-label fw-bold text-dark">Step 2: Upload Current Photo</label>
+                            <input type="file" class="form-control mb-3" name="image" id="image" accept=".jpg, .jpeg, .png" required>
+                            <div class="form-text text-muted">Take a clear photo of the same leaf area.</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 text-muted opacity-25">
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-success px-5 py-2 fw-bold rounded-pill shadow-sm">
+                            <i class="fas fa-sync-alt me-2"></i> Analyze & Compare
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="fw-bold text-dark mb-3">Your Prediction History</h3>
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Image</th>
+                    <th>Prediction</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th class="pe-4">Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in history %}
+                <tr>
+                    <td class="ps-4">
+                        <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}" 
+                             class="rounded-3 shadow-sm" width="80" height="60" style="object-fit: cover;">
+                    </td>
+                    <td>
+                        <a href="{{ url_for('disease_info', disease_name=pred.prediction_text) }}" class="text-decoration-none fw-bold text-success">
+                            {{ pred.prediction_text.replace('___', ' ').replace('_', ' ') }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge bg-success bg-opacity-10 text-success">
+                            {{ "%.2f"|format(pred.confidence * 100) }}%
+                        </span>
+                    </td>
+                    <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="pe-4">
+                        {% if pred.feedback %}
+                            <span class="badge bg-secondary">{{ pred.feedback }}</span>
+                        {% else %}
+                            <form action="{{ url_for('feedback', prediction_id=pred.id) }}" method="post" class="d-flex">
+                                <button type="submit" name="feedback" value="Correct" class="btn btn-sm btn-outline-success me-2">✔</button>
+                                <button type="submit" name="feedback" value="Incorrect" class="btn btn-sm btn-outline-danger">✖</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
                 {% else %}
-                    <form action="{{ url_for('feedback', prediction_id=pred.id) }}" method="post" class="d-flex">
-                        <button type="submit" name="feedback" value="Correct" class="btn btn-sm btn-outline-success me-2">✔</button>
-                        <button type="submit" name="feedback" value="Incorrect" class="btn btn-sm btn-outline-danger">✖</button>
-                    </form>
-                {% endif %}
-            </td>
-        </tr>
-        {% else %}
-        <tr>
-            <td colspan="5" class="text-center">No predictions yet.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="fas fa-folder-open fa-3x mb-3 d-block"></i>
+                        No predictions yet. Upload an image to start!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

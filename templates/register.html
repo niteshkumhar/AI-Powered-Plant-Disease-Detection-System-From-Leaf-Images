@@ -1,22 +1,45 @@
 {% extends 'base.html' %}
-{% block title %}Register{% endblock %}
+
+{% block title %}Start Your Journey | LeafLens AI{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="card-title text-center">Register</h2>
-                <form method="post">
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-dark mb-1">Get Started</h2>
+                    <p class="text-muted small">Protect your plants today</p>
+                </div>
+
+                <form method="post" action="{{ url_for('register') }}">
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email address</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
+                        <label class="form-label small fw-bold text-secondary">Email Address</label>
+                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-envelope text-muted"></i></span>
+                            <input type="email" class="form-control border-0 py-2 ps-1" name="email" placeholder="email@example.com" required>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-secondary">Choose Password</label>
+                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-lock text-muted"></i></span>
+                            <input type="password" class="form-control border-0 py-2 ps-1" name="password" placeholder="Create a strong password" required>
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Register</button>
+
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill shadow-sm transition-hover">
+                        Create My Account
+                    </button>
                 </form>
+
+                <div class="text-center mt-4 pt-2">
+                    <p class="small text-muted mb-0">
+                        Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-success fw-bold text-decoration-none">Sign in here</a>
+                    </p>
+                </div>
             </div>
         </div>
     </div>

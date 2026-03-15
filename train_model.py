@@ -59,7 +59,7 @@ model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accur
 print("Starting model training...")
 history = model.fit(
     train_generator,
-    epochs=5, # For a quick training. Increase to 10-20 for better accuracy.
+    epochs=10, # For a quick training. Increase to 10-20 for better accuracy.
     validation_data=validation_generator
 )
 

@@ -1,0 +1,116 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+    .admin-header { background: linear-gradient(135deg, #1e7e34 0%, #28a745 100%); color: white; padding: 60px 20px 100px 20px; text-align: center; }
+    .content-wrapper { margin-top: -60px; padding: 0 15px; } 
+    
+    /* --- CARD HOVER EFFECT --- */
+    .stat-card { 
+        background: white; 
+        border: none; 
+        border-radius: 24px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+        padding: 35px; 
+        height: 100%; 
+        margin-bottom: 30px;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); /* Smooth transition */
+    }
+    .stat-card:hover {
+        transform: translateY(-8px); /* Lift up */
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12); /* Deeper shadow */
+    }
+    
+    .profile-info li { padding: 15px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+    
+    /* --- BUTTON HOVER EFFECTS --- */
+    .action-btn { 
+        border-radius: 12px; 
+        font-weight: 700; 
+        padding: 14px; 
+        margin-bottom: 12px; 
+        text-decoration: none; 
+        display: block; 
+        text-align: center; 
+        transition: all 0.3s ease; 
+        border: none; 
+    }
+
+    /* Primary Button Hover */
+    .action-btn-primary { background-color: #28a745; color: white !important; }
+    .action-btn-primary:hover { 
+        background-color: #218838; 
+        filter: brightness(1.1);
+        transform: scale(1.02);
+    }
+
+    /* Outline Button Hover */
+    .action-btn-outline { border: 2px solid #28a745; color: #28a745 !important; }
+    .action-btn-outline:hover { 
+        background-color: #6cb67a; 
+        color: white !important; 
+    }
+
+    /* Danger Button Hover */
+    .action-btn-danger { background-color: #dc3545; color: white !important; }
+    .action-btn-danger:hover { 
+        background-color: #c82333; 
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+    }
+
+    .action-btn:hover { text-decoration: none; }
+</style>
+
+<div class="admin-header">
+    <h1 style="font-weight: 800; font-size: 2.8rem; margin: 0;">LeafLens AI Control Center</h1>
+    <p style="opacity: 0.9; font-size: 1.1rem; margin-top: 10px;">FCAIT IMScIT Project | Administrative Workspace</p>
+</div>
+
+<div class="container content-wrapper">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #e8f5e9; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                    <i class="fas fa-user-shield text-success"></i>
+                </div>
+                <h3 style="font-weight: 700; margin-top: 0;">Admin Profile</h3>
+                <p class="text-muted">Logged in as the system lead developer.</p>
+                <ul class="profile-info" style="list-style: none; padding: 0;">
+                    <li><span class="text-muted">Name</span> <span class="fw-bold">Admin</span></li>
+                    <li><span class="text-muted">Email</span> <span class="fw-bold">{{ current_user.email }}</span></li>
+                    <li><span class="text-muted">Role</span> <span class="fw-bold">AI/ML Developer</span></li>
+                    <li><span class="text-muted">Location</span> <span class="fw-bold">Ahmedabad, India</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="stat-card">
+                <div style="width: 50px; height: 50px; border-radius: 12px; background-color: #fff3e0; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                    <i class="fas fa-bolt" style="color: #ff9800;"></i>
+                </div>
+                <h3 style="font-weight: 700; margin-top: 0;">Quick Commands</h3>
+                <p class="text-muted">Navigation to core application modules.</p>
+                <div style="margin-top: 25px;">
+                    <a href="{{ url_for('dashboard') }}" class="action-btn action-btn-outline">
+                        <i class="fas fa-home me-2"></i> Go to Dashboard
+                    </a>
+                    <a href="/admin/diseaseinfo/" class="action-btn action-btn-primary">
+                        <i class="fas fa-leaf me-2"></i> Manage Knowledge Base
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="action-btn action-btn-danger">
+                        <i class="fas fa-power-off me-2"></i> Secure Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div style="text-align: center; padding: 40px 0; color: #888; font-size: 0.9rem;">
+        © 2026 LeafLens AI - Developed by Nitesh Kumhar | Vaibhav Khosti | Risheet Chudasama
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Comparison Result | LeafLens AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h1 class="fw-bold text-success mb-2">Comparison Tracker Result</h1>
+            <p class="text-secondary">Comparing previous and current plant health status.</p>
+        </div>
+    </div>
+
+    <div class="row mb-5 justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-light text-center">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-2">Overall Plant Status</h5>
+                    <p class="h3 fw-bold text-success mb-0">{{ status }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card-header bg-secondary bg-opacity-10 border-0 py-3">
+                    <h6 class="text-muted fw-bold mb-0">PREVIOUS SCAN ({{ old.timestamp }})</h6>
+                </div>
+                <div class="card-body p-4">
+                    <img src="{{ url_for('static', filename='uploads/' + old.image) }}" class="img-fluid rounded-4 shadow-sm border mb-3" style="max-height: 250px;">
+                    <p class="h4 fw-bold text-secondary mb-0">{{ old.prediction }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card-header bg-success bg-opacity-10 border-0 py-3">
+                    <h6 class="text-success fw-bold mb-0">NEW SCAN (TODAY)</h6>
+                </div>
+                <div class="card-body p-4">
+                    <img src="{{ url_for('static', filename='uploads/' + new.image) }}" class="img-fluid rounded-4 shadow-sm border mb-3" style="max-height: 250px;">
+                    <p class="h4 fw-bold text-success mb-0">{{ new.prediction }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-success rounded-pill px-5 fw-bold">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

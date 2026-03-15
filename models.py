@@ -3,6 +3,7 @@ from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 
+
 db = SQLAlchemy()
 
 class User(UserMixin, db.Model):
@@ -10,6 +11,7 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(128))
     predictions = db.relationship('PredictionHistory', backref='user', lazy=True)
+    is_admin = db.Column(db.Boolean, default=False)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -23,6 +25,7 @@ class DiseaseInfo(db.Model):
     symptoms = db.Column(db.Text, nullable=False)
     cause = db.Column(db.Text, nullable=False)
     treatment = db.Column(db.Text, nullable=False)
+    timeline = db.Column(db.Text, nullable=False)
 
 class PredictionHistory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -32,3 +35,10 @@ class PredictionHistory(db.Model):
     confidence = db.Column(db.Float, nullable=False)
     feedback = db.Column(db.String(10), nullable=True) # 'Correct' or 'Incorrect'
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+
+class AppFeedback(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    rating = db.Column(db.Integer, nullable=False) # 1 to 5 stars
+    comment = db.Column(db.Text, nullable=True)
+    user_email = db.Column(db.String(120), nullable=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)    
