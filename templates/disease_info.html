@@ -1,77 +1,230 @@
 {% extends 'base.html' %}
-{% block title %}Diagnosis Result - LeafLens AI{% endblock %}
+
+{% block title %}Disease Details - LeafLens AI{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-        <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-5">
-            <div class="card-header bg-success text-white py-5 text-center">
-                <span class="text-uppercase small fw-bold opacity-75 tracking-wider">Disease Information</span>
-                <h1 class="display-6 fw-bold mb-0 mt-2">
-                    {{ info.disease_name.replace('___', ' ').replace('_', ' ') }}
+<style>
+    .info-container {
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .detail-card {
+        background: white;
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        height: 100%;
+        padding: 30px;
+        transition: transform 0.3s ease;
+    }
+
+    .detail-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+
+    .gradient-header {
+        background: linear-gradient(135deg, #1e7e34 0%, #2d6a4f 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        margin-bottom: 30px;
+    }
+
+    .timeline-style {
+        border-left: 3px solid #2d6a4f;
+        padding-left: 20px;
+        margin-left: 10px;
+        position: relative;
+    }
+
+    .timeline-style::before {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: 0;
+        width: 15px;
+        height: 15px;
+        background: #2d6a4f;
+        border-radius: 50%;
+    }
+
+    /* --- ADDED PRINT STYLING FOR PDF --- */
+    @media print {
+
+        .no-print,
+        .navbar,
+        footer,
+        .btn-logout,
+        .admin-badge-link {
+            display: none !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .gradient-header {
+            background: #2d6a4f !important;
+            color: white !important;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .detail-card {
+            box-shadow: none !important;
+            border: 1px solid #eee !important;
+        }
+    }
+
+    /* ... your existing styles ... */
+
+    @media print {
+
+        /* Show the date stamp during print */
+        .print-only-date {
+            display: block !important;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        /* Ensure the main container doesn't overlap the footer date */
+        .info-container {
+            margin-bottom: 50px;
+        }
+    }
+
+    /* Hide the date on the screen */
+    .print-only-date {
+        display: none;
+    }
+</style>
+
+<div class="info-container">
+    <div class="text-center mb-5 mt-2">
+        <h1 class="fw-bold text-dark display-5" style="letter-spacing: -1px;">
+            Disease <span class="text-success">Information Report</span>
+        </h1>
+        <p class="text-secondary lead mx-auto" style="max-width: 650px;">
+            Comprehensive diagnostic profile and recommended treatment protocols from the LeafLens AI Knowledge Base.
+        </p>
+        <div class="d-inline-block bg-success opacity-25 rounded-pill" style="width: 100px; height: 4px;"></div>
+    </div>
+    <div class="gradient-header shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-3 fw-bold">Disease Information</span>
+                <h1 class="display-5 fw-bold mb-0 text-white">
+                    {{ disease.disease_name.replace('___', ' ').replace('_', ' ') }}
                 </h1>
             </div>
-            
-            <div class="card-body p-4 p-md-5">
-                <div class="d-flex align-items-start mb-4">
-                    <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning me-3">
-                        <i class="fas fa-eye fa-lg"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold text-dark">Symptoms</h5>
-                        <p class="text-secondary mb-0 lead-sm">{{ info.symptoms }}</p>
-                    </div>
-                </div>
-
-                <hr class="my-4 opacity-50">
-
-                <div class="d-flex align-items-start mb-4">
-                    <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info me-3">
-                        <i class="fas fa-microscope fa-lg"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold text-dark">Scientific Cause</h5>
-                        <p class="text-secondary mb-0">{{ info.cause }}</p>
-                    </div>
-                </div>
-
-                <hr class="my-4 opacity-50">
-
-                <div class="d-flex align-items-start mb-4">
-                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success me-3">
-                        <i class="fas fa-hand-holding-medical fa-lg"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold text-dark">Recommended Treatment</h5>
-                        <p class="text-secondary mb-0">{{ info.treatment }}</p>
-                    </div>
-                </div>
-
-                <hr class="my-4 opacity-50">
-
-                <div class="d-flex align-items-start mb-5">
-                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary me-3">
-                        <i class="fas fa-history fa-lg"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold text-dark">Timeline of Cure</h5>
-                        <p class="text-secondary mb-0">
-                            {% if info.timeline %}
-                                {{ info.timeline }}
-                            {% else %}
-                                7-14 days depending on weather and treatment consistency.
-                            {% endif %}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <a href="{{ url_for('dashboard') }}" class="btn btn-dark btn-lg px-5 py-2 fw-bold rounded-pill shadow-sm">
-                        <i class="fas fa-chevron-left me-2 small"></i> Back to Dashboard
-                    </a>
-                </div>
+            <div class="col-md-4 text-md-end mt-4 mt-md-0 no-print">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-light text-success fw-bold rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i>Dashboard
+                </a>
             </div>
         </div>
     </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card detail-card">
+                <div class="icon-box" style="background-color: rgba(45, 106, 79, 0.1); color: #2d6a4f;">
+                    <i class="fas fa-search-plus fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Visible Symptoms</h4>
+                <p class="text-secondary mb-0">{{ disease.symptoms if disease.symptoms else "Information coming from
+                    backend..." }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card detail-card">
+                <div class="icon-box" style="background-color: rgba(220, 53, 69, 0.1); color: #dc3545;">
+                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Primary Causes</h4>
+                <p class="text-secondary mb-0">{{ disease.cause if disease.cause else "Information coming from
+                    backend..." }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="card detail-card border-start border-success border-5">
+                <div class="icon-box" style="background-color: rgba(40, 167, 69, 0.1); color: #28a745;">
+                    <i class="fas fa-hand-holding-medical fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Recommended Treatment</h4>
+                <p class="text-secondary mb-0">{{ disease.treatment if disease.treatment else "Information coming from
+                    backend..." }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="card detail-card">
+                <div class="icon-box" style="background-color: rgba(0, 123, 255, 0.1); color: #007bff;">
+                    <i class="fas fa-history fa-lg"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-3">Progression Timeline</h4>
+                <div class="timeline-style">
+                    <p class="text-secondary mb-0" style="white-space: pre-wrap;">{{ disease.timeline if
+                        disease.timeline else "Timeline data pending..." }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 text-center mt-5 no-print">
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <button onclick="window.print()" class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                    <i class="fas fa-file-pdf me-2"></i>Download Diagnostics Report
+                </button>
+
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark btn-lg rounded-pill px-5 fw-bold">
+                    <i class="fas fa-home me-2"></i>Back to Dashboard
+                </a>
+            </div>
+            <p class="text-muted small mt-4">LeafLens AI Knowledge Base © 2026</p>
+        </div>
+    </div>
+    <div class="print-only-date text-muted small mt-5 pt-3 border-top d-none">
+        <p>Report Generated on: <span id="currentDate"></span></p>
+        <p>Source: LeafLens AI Diagnostic Engine v1.0</p>
+    </div>
+
+    <script>
+        // Automatically set the current date when the page loads
+        const d = new Date();
+        const dateString = d.toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('currentDate').innerText = dateString;
+    </script>
 </div>
 {% endblock %}

@@ -1,47 +1,191 @@
 {% extends 'base.html' %}
 
-{% block title %}Sign In | LeafLens AI{% endblock %}
+{% block title %}Login - LeafLens AI{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
-    <div class="col-md-5 col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold text-dark mb-1">Welcome Back</h2>
-                    <p class="text-muted small">Sign in to scan your Plants</p>
-                </div>
+<style>
+    /* Page Layout */
+    .auth-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeInUp 0.8s ease-out;
+    }
 
-                <form method="post" action="{{ url_for('login') }}">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-secondary">Email Address</label>
-                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-envelope text-muted"></i></span>
-                            <input type="email" class="form-control border-0 py-2 ps-1" name="email" placeholder="email@example.com" required>
-                        </div>
-                    </div>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
 
-                    <div class="mb-4">
-                        <label class="form-label small fw-bold text-secondary">Password</label>
-                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-lock text-muted"></i></span>
-                            <input type="password" class="form-control border-0 py-2 ps-1" name="password" placeholder="••••••••" required>
-                        </div>
-                    </div>
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 
-                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill shadow-sm transition-hover">
-                        Login to Dashboard
-                    </button>
-                </form>
+    /* Minimalist Card */
+    .auth-card {
+        background: white;
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 420px;
+        padding: 50px;
+    }
 
-                <div class="text-center mt-4 pt-2">
-                    <p class="small text-muted mb-0">
-                        New to LeafLens? 
-                        <a href="{{ url_for('register') }}" class="text-success fw-bold text-decoration-none">Create an account</a>
-                    </p>
+    /* Icon-Free Input Styling */
+    .form-control {
+        border: 0;
+        border-radius: 16px;
+        padding: 14px 20px;
+        background-color: #f0f7ff;
+        /* Soft blue/gray background */
+        transition: 0.3s;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        background-color: #e6f0ff;
+        box-shadow: none;
+        outline: 0;
+    }
+
+    /* Button Styling */
+    .btn-auth {
+        background: #2d6a4f;
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: 50px;
+        /* Fully rounded pill shape */
+        transition: 0.3s;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-auth:hover {
+        background: #1b4332;
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .label-custom {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center mb-4"
+                style="width: 90px; height: 90px; background-color: #f1f8f5; border-radius: 50%;">
+                <i class="fas fa-leaf fa-2x text-success"></i>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-1">Welcome Back</h3>
+
+            <p class="text-secondary small">Empowering farmers with AI</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show border-0 rounded-4 mb-4 py-3 shadow-sm"
+            role="alert"
+            style="font-size: 0.85rem; background-color: {% if category == 'success' %}#d1e7dd{% else %}#f8d7da{% endif %}; color: {% if category == 'success' %}#0f5132{% else %}#842029{% endif %};">
+            <i
+                class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert"
+                style="font-size: 0.6rem;"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('login') }}" method="post">
+            <div class="mb-4">
+                <label class="label-custom d-block">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="label-custom d-block">Password</label>
+                <div class="position-relative">
+                    <input type="password" name="password" id="password" class="form-control" placeholder="••••••••"
+                        required style="padding-right: 45px;">
+                    <i class="far fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted"
+                        id="togglePassword" style="cursor: pointer; z-index: 10;"></i>
                 </div>
             </div>
-        </div>
+
+
+
+            <button type="submit" id="signInBtn" class="btn btn-auth w-100 mb-4 shadow-sm">
+                <span id="btnSpinner" class="spinner-border spinner-border-sm d-none me-2" role="status"
+                    aria-hidden="true"></span>
+                <span id="btnText">Sign In</span>
+            </button>
+            <div class="text-center mb-4">
+                <a href="{{ url_for('forgot_password') }}" class="text-dark text-decoration-none"
+                    style="font-size: 0.7rem;">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <div class="text-center mb-4">
+                <p class="small text-muted mb-0">Don't have an account?
+                    <a href="{{ url_for('register') }}" class="text-success fw-bold text-decoration-none">Create
+                        Account</a>
+                </p>
+            </div>
+
+            <div class="text-center pt-4 border-top">
+                <p class="small text-muted mb-1" style="font-size: 0.75rem;">Official Personnel?</p>
+                <a href="{{ url_for('admin_login') }}" class="text-decoration-none fw-bold small"
+                    style="color: #1b4332;">
+                    Admin Access Only
+                </a>
+            </div>
+        </form>
     </div>
 </div>
+<script>
+    document.querySelector('form').addEventListener('submit', function () {
+        const btn = document.getElementById('signInBtn');
+        const spinner = document.getElementById('btnSpinner');
+        const text = document.getElementById('btnText');
+
+        // 1. Disable the button so they can't click twice
+        btn.disabled = true;
+
+        // 2. Show the spinner and change the text
+        spinner.classList.remove('d-none');
+        text.innerText = 'Verifying...';
+
+        // 3. Make the button look slightly faded
+        btn.style.opacity = '0.8';
+    });
+    document.querySelectorAll('.toggle-icon, #togglePassword').forEach(eye => {
+        eye.addEventListener('click', function() {
+            // Get the input element (either via ID or data-target)
+            const targetId = this.getAttribute('data-target') || 'password';
+            const passwordField = document.getElementById(targetId);
+            
+            // Toggle the type attribute
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            
+            // Toggle the eye icon (Solid vs Regular)
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    });
+</script>
 {% endblock %}

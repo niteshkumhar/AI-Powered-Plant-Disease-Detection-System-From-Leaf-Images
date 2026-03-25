@@ -1,47 +1,206 @@
 {% extends 'base.html' %}
 
-{% block title %}Start Your Journey | LeafLens AI{% endblock %}
+{% block title %}Create Account - LeafLens AI{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
-    <div class="col-md-5 col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold text-dark mb-1">Get Started</h2>
-                    <p class="text-muted small">Protect your plants today</p>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* --- AUTH WRAPPER --- */
+    .auth-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif !important; /* APPLY INTER FONT */
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- AUTH CARD --- */
+    .auth-card {
+        background: white;
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 440px;
+        padding: 50px;
+    }
+
+    /* --- TYPOGRAPHY (MATURE STYLE) --- */
+    .auth-card h3 {
+        font-weight: 700; /* BOLD LIKE LOGIN */
+        letter-spacing: -0.5px;
+        color: #1a1a1a;
+    }
+
+    .label-custom {
+        font-size: 0.7rem;
+        font-weight: 800; /* EXTRA BOLD LABELS */
+        letter-spacing: 1.5px;
+        color: #6c757d;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    /* --- INPUTS & BUTTONS --- */
+    .form-control {
+        border: 0;
+        border-radius: 16px;
+        padding: 14px 20px;
+        background-color: #f0f7ff;
+        transition: 0.3s;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+        background-color: #e6f0ff;
+        box-shadow: none;
+        outline: 0;
+    }
+
+    .btn-auth {
+        background: #2d6a4f;
+        border: none;
+        color: white;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: 50px; /* PILL SHAPE */
+        transition: 0.3s;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-auth:hover {
+        background: #1b4332;
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    /* --- VALIDATION STATES --- */
+    .progress-bar-danger { background-color: #ff4757; }
+    .progress-bar-warning { background-color: #ffa502; }
+    .progress-bar-info { background-color: #2e86de; }
+    .progress-bar-success { background-color: #2ed573; }
+
+    .valid-input { background-color: #f1f8f5 !important; border: 1px solid #2d6a4f !important; }
+    .invalid-input { background-color: #fff5f5 !important; border: 1px solid #ff4757 !important; }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center mb-4"
+                style="width: 90px; height: 90px; background-color: #f1f8f5; border-radius: 50%;">
+                <i class="fas fa-leaf fa-2x text-success"></i>
+            </div>
+            <h3 class="mb-1">Join LeafLens AI</h3>
+            <p class="text-secondary small">Empowering farmers with AI</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="post">
+            <div class="mb-4">
+                <label class="label-custom d-block">Email Address</label>
+                <input type="email" id="regEmail" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="label-custom d-block">Choose Password</label>
+                <div class="position-relative">
+                    <input type="password" id="regPassword" name="password" class="form-control" placeholder="••••••••" required style="padding-right: 45px;">
+                    <i class="far fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted toggle-icon"
+                        data-target="regPassword" style="cursor: pointer; z-index: 10;"></i>
                 </div>
+                
+                <div class="progress mt-2" style="height: 5px; border-radius: 10px; background-color: #eee;">
+                    <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%; transition: 0.4s;"></div>
+                </div>
+                <p id="strengthText" class="small fw-bold mt-1 text-muted" style="font-size: 0.65rem; text-transform: uppercase;"></p>
+            </div>
 
-                <form method="post" action="{{ url_for('register') }}">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-secondary">Email Address</label>
-                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-envelope text-muted"></i></span>
-                            <input type="email" class="form-control border-0 py-2 ps-1" name="email" placeholder="email@example.com" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label small fw-bold text-secondary">Choose Password</label>
-                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                            <span class="input-group-text bg-white border-0 ps-3"><i class="fas fa-lock text-muted"></i></span>
-                            <input type="password" class="form-control border-0 py-2 ps-1" name="password" placeholder="Create a strong password" required>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-pill shadow-sm transition-hover">
-                        Create My Account
-                    </button>
-                </form>
-
-                <div class="text-center mt-4 pt-2">
-                    <p class="small text-muted mb-0">
-                        Already have an account? 
-                        <a href="{{ url_for('login') }}" class="text-success fw-bold text-decoration-none">Sign in here</a>
-                    </p>
+            <div class="mb-4">
+                <label class="label-custom d-block">Confirm Password</label>
+                <div class="position-relative">
+                    <input type="password" name="confirm_password" id="confirmPassword" class="form-control" placeholder="••••••••" required style="padding-right: 45px;">
+                    <i class="far fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted toggle-icon"
+                        data-target="confirmPassword" style="cursor: pointer; z-index: 10;"></i>
                 </div>
             </div>
-        </div>
+
+            <button type="submit" class="btn btn-auth w-100 mb-4 shadow-sm">Create My Account</button>
+
+            <div class="text-center">
+                <p class="small text-muted mb-0">Already a member?
+                    <a href="{{ url_for('login') }}" class="text-success fw-bold text-decoration-none">Login Here</a>
+                </p>
+            </div>
+        </form>
     </div>
 </div>
+
+<script>
+    // 1. Password Visibility Toggle
+    document.querySelectorAll('.toggle-icon').forEach(eye => {
+        eye.addEventListener('click', function () {
+            const targetId = this.getAttribute('data-target');
+            const passwordField = document.getElementById(targetId);
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    });
+
+    // 2. Email Validation
+    const emailInput = document.getElementById('regEmail');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    emailInput.addEventListener('input', function () {
+        if (emailRegex.test(this.value)) {
+            this.classList.add('valid-input');
+            this.classList.remove('invalid-input');
+        } else {
+            this.classList.remove('valid-input');
+            this.classList.add('invalid-input');
+        }
+    });
+
+    // 3. Password Strength
+    const passwordInput = document.getElementById('regPassword');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+
+    passwordInput.addEventListener('input', function () {
+        let val = this.value;
+        let strength = 0;
+        if (val.length >= 6) strength += 25;
+        if (val.match(/[a-z]/) && val.match(/[A-Z]/)) strength += 25;
+        if (val.match(/[0-9]/)) strength += 25;
+        if (val.match(/[!@#$%^&*]/)) strength += 25;
+
+        strengthBar.style.width = strength + '%';
+        if (strength <= 25) {
+            strengthBar.className = 'progress-bar progress-bar-danger';
+            strengthText.innerText = 'Weak';
+            strengthText.style.color = '#ff4757';
+        } else if (strength <= 50) {
+            strengthBar.className = 'progress-bar progress-bar-warning';
+            strengthText.innerText = 'Average';
+            strengthText.style.color = '#ffa502';
+        } else if (strength <= 75) {
+            strengthBar.className = 'progress-bar progress-bar-info';
+            strengthText.innerText = 'Strong';
+            strengthText.style.color = '#2e86de';
+        } else {
+            strengthBar.className = 'progress-bar progress-bar-success';
+            strengthText.innerText = 'Very Secure';
+            strengthText.style.color = '#2ed573';
+        }
+    });
+</script>
 {% endblock %}

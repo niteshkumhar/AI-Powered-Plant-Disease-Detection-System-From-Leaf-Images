@@ -1,132 +1,327 @@
 {% extends 'base.html' %}
 
 {% block title %}Dashboard{% endblock %}
-
 {% block content %}
-<h2 class="fw-bold text-dark">Welcome, {{ current_user.email }}!</h2>
-<p class="text-secondary">Upload a leaf image to get started.</p>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    /* 1. Smooth Fade-in Animation for the whole page */
+    .dashboard-fade-in {
+        animation: fadeIn 0.6s ease-in-out;
+    }
 
-<div class="card my-4 border-0 shadow-sm rounded-4">
-    <div class="card-body p-4">
-        <h5 class="card-title fw-bold mb-4">New Prediction</h5>
-        
-        <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
-            
-            <div class="mb-4">
-                <label for="image" class="form-label fw-bold text-dark">Select Leaf Photo</label>
-                <div class="input-group shadow-sm">
-                    <input type="file" class="form-control" name="image" id="image" 
-                           accept=".jpg, .jpeg, .png" required>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* 2. Enhanced Card Effects */
+    .hover-card {
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    /* 3. Button Interactions */
+    .btn-success {
+        transition: all 0.3s ease;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-success:hover {
+        transform: scale(1.03);
+        filter: brightness(1.05);
+        box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
+    }
+
+    /* 4. Table Row Highlighting */
+    .table-hover tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    /* 5. Clean Custom Select */
+    .form-select,
+    .form-control {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        padding: 10px 15px;
+    }
+
+    /* 6. SCROLLABLE HISTORY SETTINGS */
+    .history-scroll-container {
+        max-height: 450px;
+        /* Adjust this to show about 5-7 rows */
+        overflow-y: auto;
+        border-radius: 15px;
+        position: relative;
+    }
+
+    /* THE FIX: Sticky Header logic */
+    .history-scroll-container thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa !important;
+        /* Forces solid background */
+        z-index: 100;
+        /* Keeps it above the scrolling rows */
+        border-bottom: 2px solid #dee2e6;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+        /* Adds depth when scrolling */
+    }
+
+    /* Custom Scrollbar */
+    .history-scroll-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .history-scroll-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .history-scroll-container::-webkit-scrollbar-thumb {
+        background: #2d6a4f;
+        border-radius: 10px;
+    }
+
+    .history-scroll-container::-webkit-scrollbar-thumb:hover {
+        background: #1e7e34;
+    }
+</style>
+
+<div class="dashboard-fade-in">
+    <div class="d-flex align-items-center mb-1">
+
+        <i
+            class="fas fa-user-circle fa-2x me-3 {% if current_user.is_admin %}text-warning{% else %}text-success{% endif %}"></i>
+
+        <h2 class="fw-bold text-dark mb-0">
+            Welcome, {{ current_user.email.split('@')[0].capitalize() }}!
+        </h2>
+
+        {% if current_user.is_admin %}
+        <span class="badge bg-warning text-dark ms-3 rounded-pill shadow-sm"
+            style="font-size: 0.6em; letter-spacing: 1px;">ADMIN</span>
+        {% else %}
+        <span class="badge bg-success ms-3 rounded-pill shadow-sm"
+            style="font-size: 0.6em; letter-spacing: 1px;">FARMER</span>
+        {% endif %}
+    </div>
+    <p class="text-secondary">Upload a leaf image to get started.</p>
+
+    <div class="card my-4 border-0 shadow-sm rounded-4 hover-card">
+        <div class="card-body p-4">
+            <h5 class="card-title fw-bold mb-4"><i class="fas fa-plus-circle text-success me-2"></i>New Prediction</h5>
+            <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label for="image" class="form-label fw-bold text-dark">Select Leaf Photo</label>
+                    <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                        <input type="file" class="form-control" name="image" id="image" accept=".jpg, .jpeg, .png"
+                            required>
+                    </div>
+                    <div class="form-text mt-2 text-muted">
+                        <i class="fas fa-info-circle me-1 text-success"></i>
+                        Supports: <strong>PNG, JPEG, JPG</strong> (Max 5MB)
+                    </div>
                 </div>
-                <div class="form-text mt-2 text-muted">
-                    <i class="fas fa-info-circle me-1 text-success"></i> 
-                    Supports: <strong>PNG, JPEG, JPG</strong> (Max 5MB)
+                <button type="submit" class="btn btn-success px-4 py-2 fw-bold rounded-pill">
+                    <i class="fas fa-search me-2"></i> Upload and Predict
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden hover-card">
+                <div class="card-header bg-success bg-opacity-10 border-0 py-3">
+                    <h5 class="card-title fw-bold mb-0 text-success">
+                        <i class="fas fa-columns me-2"></i>Comparison Tracker
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('compare') }}" method="post" enctype="multipart/form-data">
+                        <div class="row g-4">
+                            <div class="col-md-6 border-end">
+                                <label class="form-label fw-bold text-dark">Step 1: Compare with Previous Scan</label>
+                                <select name="previous_scan_id" class="form-select bg-light border-0 mb-3 rounded-3"
+                                    required>
+                                    <option value="" disabled selected>-- Select a Previous Scan --</option>
+                                    {% for pred in history %}
+                                    <option value="{{ pred.id }}">
+                                        {{ pred.timestamp.strftime('%Y-%m-%d') }} - {{
+                                        pred.prediction_text.replace('___', ' ') }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text text-muted">Select a past scan to see if the plant is recovering.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="image_compare" class="form-label fw-bold text-dark">Step 2: Upload Current
+                                    Photo</label>
+                                <input type="file" class="form-control mb-3" name="image" id="image_compare"
+                                    accept=".jpg, .jpeg, .png" required>
+                                <div class="form-text text-muted">Take a clear photo of the same leaf area.</div>
+                            </div>
+                        </div>
+                        <hr class="my-4 text-muted opacity-25">
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success px-5 py-2 fw-bold rounded-pill shadow-sm">
+                                <i class="fas fa-sync-alt me-2"></i> Analyze & Compare
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-
-            <button type="submit" class="btn btn-success px-4 py-2 fw-bold rounded-pill">
-                <i class="fas fa-search me-2"></i> Upload and Predict
-            </button>
-        </form>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 mb-4 hover-card">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4"><i class="fas fa-chart-pie text-success me-2"></i>Disease Distribution Analysis
+            </h5>
+            <div style="max-height: 300px;" class="d-flex justify-content-center">
+                <canvas id="diseaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- <h3 class="fw-bold text-dark mb-3">Your Prediction History</h3> -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-dark mb-0">Your Prediction History</h3>
+        {% if history %}
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" data-bs-toggle="modal"
+            data-bs-target="#clearHistoryModal">
+            <i class="fas fa-trash-alt me-2"></i>Clear All
+        </button>
+        {% endif %}
+    </div>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="history-scroll-container">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Image</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                            <th class="pe-4 text-center">Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in history %}
+                        <tr>
+                            <td class="ps-4">
+                                <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}"
+                                    class="rounded-3 shadow-sm border" width="80" height="60"
+                                    style="object-fit: cover;">
+                            </td>
+                            <td>
+                                <a href="{{ url_for('disease_info', disease_name=pred.prediction_text) }}"
+                                    class="text-decoration-none fw-bold text-success">
+                                    {{ pred.prediction_text.replace('___', ' ').replace('_', ' ') }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">
+                                    {{ "%.2f"|format(pred.confidence * 100) }}%
+                                </span>
+                            </td>
+                            <td class="text-muted">{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="pe-4 text-center">
+                                {% if pred.feedback %}
+                                <span class="badge bg-secondary rounded-pill px-3">{{ pred.feedback }}</span>
+                                {% else %}
+                                <form action="{{ url_for('feedback', prediction_id=pred.id) }}" method="post"
+                                    class="d-flex justify-content-center">
+                                    <button type="submit" name="feedback" value="Correct"
+                                        class="btn btn-sm btn-outline-success me-2 rounded-circle border-2"
+                                        title="Correct">
+                                        <i class="fas fa-check small"></i>
+                                    </button>
+                                    <button type="submit" name="feedback" value="Incorrect"
+                                        class="btn btn-sm btn-outline-danger rounded-circle border-2" title="Incorrect">
+                                        <i class="fas fa-times small"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-folder-open fa-3x mb-3 d-block opacity-25"></i>
+                                No predictions yet. Upload an image to start!
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
-
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-header bg-success bg-opacity-10 border-0 py-3">
-                <h5 class="card-title fw-bold mb-0 text-success">
-                    <i class="fas fa-columns me-2"></i>Comparison Tracker
-                </h5>
+<div class="modal fade" id="clearHistoryModal" tabindex="-1" aria-labelledby="clearHistoryModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="card-body p-4">
-                <form action="{{ url_for('compare') }}" method="post" enctype="multipart/form-data">
-                    <div class="row g-4">
-                        <div class="col-md-6 border-end">
-                            <label class="form-label fw-bold text-dark">Step 1: Compare with Previous Scan</label>
-                            <select name="previous_scan_id" class="form-select bg-light border-0 mb-3 rounded-3" required>
-                                <option value="" disabled selected>-- Select a Previous Scan --</option>
-                                {% for pred in history %}
-                                    <option value="{{ pred.id }}">
-                                        {{ pred.timestamp.strftime('%Y-%m-%d') }} - {{ pred.prediction_text.replace('___', ' ') }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                            <div class="form-text text-muted">Select a past scan to see if the plant is recovering.</div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="image" class="form-label fw-bold text-dark">Step 2: Upload Current Photo</label>
-                            <input type="file" class="form-control mb-3" name="image" id="image" accept=".jpg, .jpeg, .png" required>
-                            <div class="form-text text-muted">Take a clear photo of the same leaf area.</div>
-                        </div>
-                    </div>
-
-                    <hr class="my-4 text-muted opacity-25">
-
-                    <div class="text-center">
-                        <button type="submit" class="btn btn-success px-5 py-2 fw-bold rounded-pill shadow-sm">
-                            <i class="fas fa-sync-alt me-2"></i> Analyze & Compare
-                        </button>
-                    </div>
+            <div class="modal-body text-center p-4">
+                <div class="mb-3 text-danger">
+                    <i class="fas fa-exclamation-triangle fa-4x"></i>
+                </div>
+                <h4 class="fw-bold">Are you absolutely sure?</h4>
+                <p class="text-secondary">This will permanently delete all your prediction records and images. This
+                    action cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0 d-flex justify-content-center pb-4">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('clear_history') }}" method="POST">
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Yes, Clear History</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
+<script>
+    // Use 'tojson' to ensure the Python list becomes a perfect JS array
+    const labelsData = {{ chart_labels| tojson if chart_labels else[] }};
+    const valuesData = {{ chart_values| tojson if chart_values else[] }};
 
-<h3 class="fw-bold text-dark mb-3">Your Prediction History</h3>
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="bg-light">
-                <tr>
-                    <th class="ps-4">Image</th>
-                    <th>Prediction</th>
-                    <th>Confidence</th>
-                    <th>Date</th>
-                    <th class="pe-4">Feedback</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for pred in history %}
-                <tr>
-                    <td class="ps-4">
-                        <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}" 
-                             class="rounded-3 shadow-sm" width="80" height="60" style="object-fit: cover;">
-                    </td>
-                    <td>
-                        <a href="{{ url_for('disease_info', disease_name=pred.prediction_text) }}" class="text-decoration-none fw-bold text-success">
-                            {{ pred.prediction_text.replace('___', ' ').replace('_', ' ') }}
-                        </a>
-                    </td>
-                    <td>
-                        <span class="badge bg-success bg-opacity-10 text-success">
-                            {{ "%.2f"|format(pred.confidence * 100) }}%
-                        </span>
-                    </td>
-                    <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
-                    <td class="pe-4">
-                        {% if pred.feedback %}
-                            <span class="badge bg-secondary">{{ pred.feedback }}</span>
-                        {% else %}
-                            <form action="{{ url_for('feedback', prediction_id=pred.id) }}" method="post" class="d-flex">
-                                <button type="submit" name="feedback" value="Correct" class="btn btn-sm btn-outline-success me-2">✔</button>
-                                <button type="submit" name="feedback" value="Incorrect" class="btn btn-sm btn-outline-danger">✖</button>
-                            </form>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="5" class="text-center py-5 text-muted">
-                        <i class="fas fa-folder-open fa-3x mb-3 d-block"></i>
-                        No predictions yet. Upload an image to start!
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+    const ctx = document.getElementById('diseaseChart').getContext('2d');
+    const diseaseChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labelsData,
+            datasets: [{
+                label: 'Scans',
+                data: valuesData,
+                backgroundColor: [
+                    '#2d6a4f', '#40916c', '#52b788', '#74c69d', '#95d5b2', '#b7e4c7'
+                ],
+                borderWidth: 2,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
 {% endblock %}

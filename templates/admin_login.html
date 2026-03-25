@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Login - LeafLens AI{% endblock %}
+
+{% block content %}
+<style>
+    /* 1. Page Layout */
+    .auth-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* 2. Admin Card - Darker Accents */
+    .auth-card {
+        background: white;
+        border: none;
+        border-radius: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 420px;
+        padding: 50px;
+    }
+
+    /* 3. Minimalist Admin Inputs */
+    .form-control {
+        border: 0;
+        border-radius: 16px;
+        padding: 14px 20px;
+        background-color: #fff9e6;
+        /* Very soft gold/yellow tint */
+        transition: 0.3s;
+    }
+
+    .form-control:focus {
+        background-color: #fff3cd;
+        box-shadow: none;
+        outline: 0;
+    }
+
+    /* 4. The Gold Admin Button */
+    .btn-admin {
+        background: #ffca28;
+        /* Gold/Warning */
+        border: none;
+        color: #333;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: 50px;
+        transition: 0.3s;
+    }
+
+    .btn-admin:hover {
+        background: #e6b800;
+        transform: translateY(-2px);
+        color: #000;
+    }
+
+    .label-custom {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #856404;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    /* Pulsing animation for the health dot */
+    .status-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+    .status-online {
+        background-color: #2ecc71;
+        box-shadow: 0 0 8px #2ecc71;
+        animation: pulse-green 2s infinite;
+    }
+
+    .status-offline {
+        background-color: #e74c3c;
+    }
+
+    @keyframes pulse-green {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 5px rgba(46, 204, 113, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+        }
+    }
+
+    /* Mature Shake Animation */
+    @keyframes shake-card {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        10%,
+        30%,
+        50%,
+        70%,
+        90% {
+            transform: translateX(-6px);
+        }
+
+        20%,
+        40%,
+        60%,
+        80% {
+            transform: translateX(6px);
+        }
+    }
+
+    .apply-shake {
+        animation: shake-card 0.6s cubic-bezier(.36, .07, .19, .97) both;
+    }
+</style>
+<div class="text-center mb-3">
+    <span class="badge border rounded-pill px-3 py-1" style="font-size: 0.6rem; color: #666;">
+        <span
+            class="status-pulse {% if db_status == 'Online' %}status-online{% else %}status-offline{% endif %}"></span>
+        SYSTEM: {{ db_status|upper }}
+    </span>
+</div>
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+        <div class="text-center mb-5">
+            <div class="d-inline-flex align-items-center justify-content-center mb-4"
+                style="width: 90px; height: 90px; background-color: #fff9e6; border-radius: 50%;">
+                <i class="fas fa-leaf fa-2x text-warning"></i>
+            </div>
+
+            <h3 class="fw-bold text-dark mb-1">Admin Portal</h3>
+            <p class="text-muted small">Authorized Access Only</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} mb-4 border-0 shadow-sm d-flex align-items-center"
+            style="border-radius: 15px; font-size: 0.85rem; background-color: {% if category == 'danger' %}#fff5f5{% else %}#fff9e6{% endif %}; color: #444;">
+            <i
+                class="fas {% if category == 'danger' %}fa-exclamation-circle{% else %}fa-lock{% endif %} me-2 text-{{ category }}"></i>
+            <span class="fw-bold">{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('admin_login') }}" method="post">
+            <div class="mb-4">
+                <label class="label-custom d-block">Admin Email</label>
+                <input type="email" name="email" class="form-control" placeholder="admin@leaflens.ai" required>
+            </div>
+
+            <div class="mb-5">
+                <label class="label-custom d-block">Security Key</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-admin w-100 mb-4 shadow-sm">
+                Secure Login
+            </button>
+
+            <div class="text-center">
+                <a href="{{ url_for('login') }}" class="text-decoration-none small text-muted">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Farmer Login
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Find the error alert
+        const errorAlert = document.querySelector('.alert-danger');
+        
+        // 2. Find the Admin Card
+        const adminCard = document.querySelector('.auth-card');
+
+        // 3. If there is an error, trigger the shake
+        if (errorAlert && adminCard) {
+            adminCard.classList.add('apply-shake');
+            
+            // Clean up the class after animation finishes so it can be re-run
+            setTimeout(() => {
+                adminCard.classList.remove('apply-shake');
+            }, 700);
+        }
+    });
+</script>
+{% endblock %}

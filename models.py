@@ -12,6 +12,7 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(128))
     predictions = db.relationship('PredictionHistory', backref='user', lazy=True)
     is_admin = db.Column(db.Boolean, default=False)
+    reset_token = db.Column(db.String(100), unique=True, nullable=True)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
