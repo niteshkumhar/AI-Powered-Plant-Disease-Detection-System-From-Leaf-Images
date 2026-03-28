@@ -13,6 +13,7 @@ class User(UserMixin, db.Model):
     predictions = db.relationship('PredictionHistory', backref='user', lazy=True)
     is_admin = db.Column(db.Boolean, default=False)
     reset_token = db.Column(db.String(100), unique=True, nullable=True)
+    feedback_given = db.Column(db.Boolean, default=False) # Add this line
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -43,3 +44,10 @@ class AppFeedback(db.Model):
     comment = db.Column(db.Text, nullable=True)
     user_email = db.Column(db.String(120), nullable=True)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)    
+
+class ChatMessage(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    role = db.Column(db.String(10), nullable=False) # 'user' or 'assistant'
+    content = db.Column(db.Text, nullable=False)
+    timestamp = db.Column(db.DateTime, default=db.func.current_timestamp())

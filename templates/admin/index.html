@@ -135,23 +135,25 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    {% for label, value, color, icon in [
-    ('TOTAL USERS', total_users, '#ffca28', 'fa-users'),
-    ('SCANS TODAY', scans_today, '#2d6a4f', 'fa-leaf'),
-    ('ALL-TIME SCANS', total_scans, '#6c757d', 'fa-database')
+<div class="row g-4 mb-5 mt-2">
+    {% for label, value, color, icon, subtext in [
+        ('TOTAL USERS', total_users, '#495057', 'fa-users', 'Registered'),
+        ('SCANS TODAY', scans_today, '#2d6a4f', 'fa-leaf', 'Today'),
+        ('ALL-TIME SCANS', total_scans, '#6c757d', 'fa-database', 'Total'),
+        ('APP RATING', avg_rating ~ '/5.0', '#f1c40f', 'fa-star', total_feedback ~ ' Reviews')
     ] %}
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
+    <div class="col-md-3"> <div class="card border-0 shadow-sm rounded-4 h-100 transition-hover">
             <div class="card-body d-flex align-items-center p-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
                     style="width: 45px; height: 45px; background-color: {{ color }}20; color: {{ color }};">
                     <i class="fas {{ icon }} fa-sm"></i>
                 </div>
                 <div>
-                    <div class="text-uppercase text-muted fw-bold" style="font-size: 0.65rem; letter-spacing: 1px;">{{
-                        label }}</div>
+                    <div class="text-uppercase text-muted fw-bold" style="font-size: 0.6rem; letter-spacing: 1px;">
+                        {{ label }}
+                    </div>
                     <h4 class="fw-bold mb-0 text-dark">{{ value }}</h4>
+                    <div class="text-muted" style="font-size: 0.6rem;">{{ subtext }}</div>
                 </div>
             </div>
         </div>
@@ -185,8 +187,8 @@
         <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-body p-4 text-center">
                 <div class="d-inline-flex align-items-center justify-content-center mb-3"
-                    style="width: 50px; height: 50px; background-color: #fff9e6; border-radius: 12px;">
-                    <i class="fas fa-bolt text-warning"></i>
+                    style="width: 50px; height: 50px; background-color: #49505720; border-radius: 12px;">
+                    <i class="fas fa-bolt fa-lg" style="color: #495057;"></i>
                 </div>
 
                 <h5 class="fw-bold mb-1">Quick Actions</h5>

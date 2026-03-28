@@ -109,6 +109,7 @@
         {% endfor %}
         {% endif %}
         {% endwith %}
+
         <form action="{{ url_for('login') }}" method="post">
             <div class="mb-4">
                 <label class="label-custom d-block">Email Address</label>
@@ -173,15 +174,15 @@
         btn.style.opacity = '0.8';
     });
     document.querySelectorAll('.toggle-icon, #togglePassword').forEach(eye => {
-        eye.addEventListener('click', function() {
+        eye.addEventListener('click', function () {
             // Get the input element (either via ID or data-target)
             const targetId = this.getAttribute('data-target') || 'password';
             const passwordField = document.getElementById(targetId);
-            
+
             // Toggle the type attribute
             const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordField.setAttribute('type', type);
-            
+
             // Toggle the eye icon (Solid vs Regular)
             this.classList.toggle('fa-eye');
             this.classList.toggle('fa-eye-slash');

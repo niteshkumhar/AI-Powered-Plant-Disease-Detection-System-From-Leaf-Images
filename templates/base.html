@@ -14,83 +14,102 @@
     <style>
         :root {
             --primary-green: #2d6a4f;
-            --light-bg: #f8faf9;
+            --bg-color: #f8faf9;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #6c757d;
+            --input-bg: #f0f7ff;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0d1b13;
+            /* Deep Midnight Green */
+            --card-bg: #1b2e24;
+            /* Dark Forest Slate */
+            --text-main: #e8f3ee;
+            /* Soft Mint Text */
+            --text-muted: #95d5b2;
+            /* Faded Green */
+            --input-bg: #132a13;
+            /* Deep Input Background */
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--light-bg);
-            color: #1a1a1a;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .navbar {
-            background-color: var(--primary-green) !important;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        .auth-card,
+        .card,
+        .analysis-card {
+            background-color: var(--card-bg) !important;
+            color: var(--text-main);
         }
 
-        .navbar-brand {
-            font-weight: 700;
-            letter-spacing: -0.5px;
+        .form-control {
+            background-color: var(--input-bg) !important;
+            color: var(--text-main) !important;
         }
 
-        .nav-link {
-            font-weight: 500;
-            transition: opacity 0.2s;
-            color: white !important;
+        .text-dark {
+            color: var(--text-main) !important;
         }
 
-        .alert {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        .text-secondary,
+        .text-muted {
+            color: var(--text-muted) !important;
         }
 
-        .star-btn {
-            cursor: pointer;
-            transition: transform 0.2s;
+        .navbar.custom-navbar {
+            /* Layer 1: The Leaf Vein Pattern (SVG) 
+       Layer 2: The Dark-to-Light Gradient (Matches Footer) */
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 200 Q 100 100 200 0 M40 200 Q 120 120 200 40 M0 160 Q 80 80 160 0' stroke='rgba(255,255,255,0.04)' fill='none' stroke-width='1'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, #132a13 0%, #1b4332 100%) !important;
+
+            background-size: 300px 300px, auto !important;
+            /* Controls the size of the veins */
+            padding: 15px 0 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+            position: relative;
+            overflow: hidden;
         }
 
-        .star-btn:hover {
-            transform: scale(1.2);
+        /* Subtle "Chlorophyll" Glow on Hover */
+        .navbar.custom-navbar:hover {
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 200 Q 100 100 200 0 M40 200 Q 120 120 200 40 M0 160 Q 80 80 160 0' stroke='rgba(255,255,255,0.06)' fill='none' stroke-width='1.2'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, #132a13 0%, #1b4332 100%) !important;
+            transition: background-image 0.5s ease;
         }
 
-        .custom-navbar {
-            background: rgba(19, 42, 19, 0.95) !important;
-            /* Deep Forest Green with Transparency */
-            backdrop-filter: blur(10px);
-            /* Glassmorphism Effect */
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 15px 0;
-            transition: all 0.3s ease;
+        /* Force Logo & Text Visibility */
+        .navbar-brand,
+        .navbar-brand span {
+            color: #ffffff !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .brand-icon-box {
-            background: #2d6a4f;
+            background: #ffffff !important;
+            /* White box makes the green leaf pop */
+            color: #2d6a4f !important;
+            border-radius: 8px;
             width: 35px;
             height: 35px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 10px;
-            color: white;
-            font-size: 0.9rem;
         }
 
-        .navbar-brand span {
-            font-size: 1.4rem;
-            letter-spacing: -0.5px;
-        }
-
-        .text-success-light {
-            color: #52b788;
-        }
-
-        /* Nav Link Interactions */
-        .header-link {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.8) !important;
-            transition: 0.3s;
+        /* Fix Nav Link Visibility */
+        .header-link,
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 600 !important;
         }
 
         .header-link:hover {
@@ -98,40 +117,85 @@
             transform: translateY(-1px);
         }
 
-        /* Admin Badge Styling */
-        .admin-badge-link .badge {
-            font-size: 0.75rem;
-            font-weight: 700;
-            transition: 0.3s;
+        .text-success-light {
+            color: #74c69d !important;
+            /* Lighter mint for "AI" part */
         }
 
-        .admin-badge-link:hover .badge {
-            transform: scale(1.05);
-            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
-        }
 
-        /* Logout Button Styling */
+        .header-link,
         .btn-logout {
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white !important;
-            font-size: 0.9rem;
+            color: #ffffff !important;
+            opacity: 0.9;
             font-weight: 600;
+        }
+
+        /* STATUS BADGES CONTRAST FIX */
+        .bg-success.bg-opacity-10 {
+            background-color: rgba(45, 106, 79, 0.1) !important;
+            color: #1b4332 !important;
+        }
+
+        .bg-info.bg-opacity-10 {
+            background-color: rgba(13, 202, 240, 0.1) !important;
+            color: #055160 !important;
+        }
+
+        .bg-warning.bg-opacity-10 {
+            background-color: rgba(255, 193, 7, 0.1) !important;
+            color: #664d03 !important;
+        }
+
+        /* ANALYSIS CARD (PREMIUM DESIGN) */
+        .analysis-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 35px;
+            border: 1px solid #edf2f0;
+        }
+
+        .analysis-icon-box {
+            background: #f1f8f5;
+            width: 55px;
+            height: 55px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .label-custom {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+        /* High-Visibility "Get Started" Button */
+        .btn-success-gradient {
+            background: linear-gradient(135deg, #52b788 0%, #40916c 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            /* Subtle shadow instead of glow */
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success-gradient:hover {
+            background: linear-gradient(135deg, #40916c 0%, #2d6a4f 100%) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Ensure Login link is also sharp */
+        .header-link {
+            color: #ffffff !important;
+            opacity: 0.85;
             transition: 0.3s;
         }
 
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: white;
-        }
-
-        .btn-success-gradient {
-            background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
-            border: none;
-            color: white !important;
-            box-shadow: 0 4px 15px rgba(45, 106, 79, 0.3);
-        }
-
-        /* Animation for the success message */
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -146,6 +210,20 @@
 
         .animate__fadeIn {
             animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* PREMIUM TEXTURED FOOTER */
+        .custom-footer {
+            /* Transitions from Deep Forest (#132a13) to Brand Green (#1b4332) */
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 200 Q 100 100 200 0 M40 200 Q 120 120 200 40 M0 160 Q 80 80 160 0' stroke='rgba(255,255,255,0.04)' fill='none' stroke-width='1'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, #132a13 0%, #1b4332 100%) !important;
+
+            background-size: 300px 300px, auto !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
         }
     </style>
 </head>
@@ -195,6 +273,12 @@
                             href="{{ url_for('register') }}">Get Started</a>
                     </li>
                     {% endif %}
+                    <li class="nav-item ms-lg-3">
+                        <button id="themeToggle"
+                            class="btn btn-link nav-link text-white opacity-75 shadow-none border-0">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -203,7 +287,7 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="mt-5 py-5 text-white" style="background: linear-gradient(135deg, #132a13 0%, #1b4332 100%);">
+    <footer class="mt-5 py-5 text-white custom-footer">
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4">
@@ -218,7 +302,8 @@
 
                 <div class="col-lg-4 text-lg-center">
                     <h5 class="fw-bold mb-3 text-uppercase small" style="letter-spacing: 2px;">Navigation</h5>
-                    <ul class="list-unstyled">
+
+                    <ul class="list-unstyled mb-4">
                         <li class="mb-2">
                             <a href="{{ url_for('index') }}"
                                 class="text-white-50 text-decoration-none small footer-link">Home Page</a>
@@ -289,6 +374,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    {% if current_user.is_authenticated %}
     <div class="modal fade" id="appFeedbackModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
@@ -313,11 +399,17 @@
                         <textarea name="comment" class="form-control bg-light border-0 mb-3"
                             placeholder="Any suggestions for Developer? (Optional)"></textarea>
 
-                        <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold py-2 mb-2">Submit
-                            Feedback</button>
+                        <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold py-2 mb-2">
+                            Submit Feedback
+                        </button>
+                        <button type="button" id="skipForeverBtn"
+                            class="btn btn-link text-danger text-decoration-none w-100 small fw-bold">
+                            Don't show this again
+                        </button>
                         <button type="button" id="maybeLaterBtn"
-                            class="btn btn-link text-muted text-decoration-none w-100" data-bs-dismiss="modal">Maybe
-                            Later</button>
+                            class="btn btn-link text-muted text-decoration-none w-100" data-bs-dismiss="modal">
+                            Maybe Later
+                        </button>
                     </form>
                 </div>
             </div>
@@ -325,22 +417,33 @@
     </div>
 
     <script>
-        // 1. Admin & Visibility Check
-        const isAdmin = "{{ 'true' if current_user.is_admin else 'false' }}" === 'true';
+        // 1. DATA SYNC: Only accessed when current_user is authenticated
+        const feedbackGiven = {{ 'true' if current_user.feedback_given else 'false' }};
+        const showImmediately = {{ 'true' if session.get('show_feedback') else 'false' }};
+        const isAdmin = {{ 'true' if current_user.is_admin else 'false' }};
 
-        if (!isAdmin) {
-            setTimeout(function () {
-                if (!localStorage.getItem('feedbackGiven')) {
-                    var modalElement = document.getElementById('appFeedbackModal');
-                    if (modalElement) {
-                        var myModal = new bootstrap.Modal(modalElement);
+        document.addEventListener('DOMContentLoaded', function () {
+            // Only run for logged-in farmers who haven't finished feedback
+            if (!isAdmin && !feedbackGiven) {
+                var modalElement = document.getElementById('appFeedbackModal');
+                if (modalElement) {
+                    var myModal = new bootstrap.Modal(modalElement);
+
+                    if (showImmediately) {
                         myModal.show();
+                        // Clear the session flag so it doesn't repeat on refresh
+                        {% set _ = session.pop('show_feedback', None) %}
+                    } else {
+                        // 5-Minute Timer (300,000ms) for idle browsing
+                        setTimeout(function () {
+                            myModal.show();
+                        }, 300000);
                     }
                 }
-            }, 60000);
-        }
+            }
+        });
 
-        // 2. Star selection logic
+        // 2. STAR SELECTION LOGIC
         document.querySelectorAll('.star-btn').forEach(star => {
             star.addEventListener('click', function () {
                 let val = this.getAttribute('data-value');
@@ -353,104 +456,463 @@
             });
         });
 
-        // 3. Logic to stop asking again
-        function hideFeedbackForever() {
-            localStorage.setItem('feedbackGiven', 'true');
-        }
-
-        // Event Listeners for dismissal
-        document.getElementById('maybeLaterBtn').addEventListener('click', hideFeedbackForever);
-        document.getElementById('closeFeedbackX').addEventListener('click', hideFeedbackForever);
-
-
-        // 4. Submit via AJAX
+        // 3. SUBMIT VIA AJAX
         document.getElementById('appFeedbackForm').addEventListener('submit', function (e) {
             e.preventDefault();
-
             const rating = document.getElementById('selected-rating').value;
-            if (!rating) {
-                return alert("Please select a rating before submitting!");
-            }
+            if (!rating) return alert("Please select a rating before submitting!");
 
             const formData = new FormData(this);
             const modalBody = document.querySelector('#appFeedbackModal .modal-body');
 
-            // MATCH THIS URL TO YOUR APP.PY ROUTE
             fetch('/submit-app-feedback', {
                 method: 'POST',
                 body: formData
             }).then(response => {
                 if (response.ok) {
-                    hideFeedbackForever(); // Stop the modal from popping up again
-
-                    // Show the professional success view
                     modalBody.innerHTML = `
-                <div class="py-4 text-center animate__animated animate__fadeIn">
-                    <div class="mb-4">
-                        <div class="bg-success bg-opacity-10 d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px;">
-                            <i class="fas fa-check-circle fa-3x text-success"></i>
-                        </div>
-                    </div>
-                    <h4 class="fw-bold text-dark">Feedback Received!</h4>
-                    <p class="text-secondary mb-4">
-                        Thank you for helping us improve LeafLens AI. Your insights are valuable for our development at FCAIT.
-                    </p>
-                    <button type="button" class="btn btn-success rounded-pill px-5 fw-bold" data-bs-dismiss="modal">
-                        Close
-                    </button>
-                </div>
-            `;
+                        <div class="py-4 text-center animate__animated animate__fadeIn">
+                            <div class="mb-4">
+                                <div class="bg-success bg-opacity-10 d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                                </div>
+                            </div>
+                            <h4 class="fw-bold text-dark">Feedback Received!</h4>
+                            <p class="text-secondary mb-4">Thank you for helping us improve LeafLens AI.</p>
+                            <button type="button" class="btn btn-success rounded-pill px-5 fw-bold" data-bs-dismiss="modal">Close</button>
+                        </div>`;
                 } else {
-                    alert("Server error. Please check if the route exists in app.py.");
+                    alert("Server error. Please check your app.py routes.");
                 }
             }).catch(error => {
                 console.error('Error:', error);
-                alert("Connection failed. Check your terminal for errors.");
+                alert("Connection failed.");
             });
         });
+        // 4. SKIP FOREVER LOGIC
+        document.getElementById('skipForeverBtn').addEventListener('click', function () {
+            if (confirm("Are you sure? We won't ask for your feedback again.")) {
+                fetch('/skip-feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(response => {
+                    if (response.ok) {
+                        // Hide modal and ensure it never comes back
+                        var myModal = bootstrap.Modal.getInstance(document.getElementById('appFeedbackModal'));
+                        myModal.hide();
+                        // Set local variable so the timer doesn't trigger again in this session
+                        feedbackGiven = true;
+                    }
+                });
+            }
+        });
+    </script>
+    {% endif %}
+
+    <script>
         window.addEventListener('DOMContentLoaded', (event) => {
             setTimeout(function () {
-                // Find all alert elements
                 let alerts = document.querySelectorAll('.alert');
                 alerts.forEach(function (alert) {
-                    // Use Bootstrap's built-in Alert API to close it gracefully
                     let bsAlert = new bootstrap.Alert(alert);
                     bsAlert.close();
                 });
-            }, 10000); // 10000 milliseconds = 10 seconds
+            }, 10000);
+        });
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        // Initialize theme
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            let theme = document.documentElement.getAttribute('data-theme');
+            if (theme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
         });
     </script>
-    <!-- <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        {% for category, message in messages %}
-        <div id="liveToast"
-            class="toast align-items-center text-white bg-{{ 'success' if category == 'success' else 'dark' }} border-0 shadow-lg rounded-3"
-            role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body d-flex align-items-center">
-                    <i
-                        class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} me-2"></i>
-                    {{ message }}
+    <div id="neural-chat-wrapper" class="position-fixed bottom-0 start-0 m-4" style="z-index: 9999;">
+        <div id="chat-welcome-badge" class="animate__animated animate__fadeInRight d-none"
+            style="position: absolute; bottom: 10px; left: 75px; width: 220px; z-index: 5;">
+            <div class="glass-ui p-3 shadow-lg border-0 position-relative"
+                style="background: rgba(27, 67, 50, 0.9); backdrop-filter: blur(10px); border-radius: 18px; border: 1px solid rgba(255,255,255,0.2) !important;">
+
+                <div style="position: absolute; left: -10px; bottom: 20px; width: 0; height: 0; 
+                    border-top: 10px solid transparent; border-bottom: 10px solid transparent; 
+                    border-right: 10px solid rgba(27, 67, 50, 0.9);"></div>
+
+                <div class="d-flex align-items-start gap-2">
+                    <div class="text-white">
+                        <p class="mb-1 fw-bold" style="font-size: 0.8rem;">Need expert help?</p>
+                        <p class="mb-0 text-white-50" style="font-size: 0.7rem; line-height: 1.2;">
+                            Ask **LeafLens AI** about your scan or crop care!
+                        </p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto shadow-none" id="close-badge"
+                        style="font-size: 0.5rem;"></button>
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto shadow-none" data-bs-dismiss="toast"
-                    aria-label="Close"></button>
             </div>
         </div>
-        {% endfor %}
-        {% endif %}
-        {% endwith %}
+        <button id="chat-toggle-btn"
+            class="btn btn-success rounded-circle shadow-lg d-flex align-items-center justify-content-center"
+            style="width: 60px; height: 60px; border: 3px solid rgba(255,255,255,0.8); transition: 0.3s ease-in-out;"
+            type="button">
+            <i class="fas fa-leaf fa-lg"></i>
+        </button>
+
+        <div id="chat-console" class="card d-none shadow-lg border-0 animate__animated animate__fadeInUp"
+            style="width: 380px; position: absolute; bottom: 90px; left: 0; border-radius: 28px; 
+            backdrop-filter: blur(25px); background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(255,255,255,0.4) !important; overflow: hidden;">
+
+            <div id="wipe-overlay"
+                class="d-none position-absolute w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center px-4"
+                style="z-index: 10; background: rgba(27, 67, 50, 0.95); backdrop-filter: blur(10px); border-radius: 28px;">
+                <i
+                    class="fas fa-exclamation-triangle text-warning fa-3x mb-3 animate__animated animate__pulse animate__infinite"></i>
+                <h5 class="text-white fw-bold">Wipe History?</h5>
+                <p class="text-white-50 small mb-4">This will permanently delete all records of this conversation.</p>
+                <div class="d-flex gap-2 w-100">
+                    <button id="confirm-wipe-btn"
+                        class="btn btn-danger rounded-pill w-100 fw-bold py-2 shadow-sm">Confirm Delete</button>
+                    <button id="cancel-wipe-btn"
+                        class="btn btn-light rounded-pill w-100 fw-bold py-2 shadow-sm">Cancel</button>
+                </div>
+            </div>
+
+            <div class="card-header border-0 py-3 px-4 d-flex align-items-center justify-content-between"
+                style="background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white rounded-circle me-3 shadow-sm d-flex align-items-center justify-content-center"
+                        style="width: 42px; height: 42px;">
+                        <i class="fas fa-leaf text-success"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-white small">LeafLens AI Architect</h6>
+                        <div class="d-flex align-items-center">
+                            <span class="rounded-circle bg-success me-1 pulse-dot"
+                                style="width: 6px; height: 6px;"></span>
+                            <span class="text-white-50" style="font-size: 0.65rem;">Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-link text-white-50 p-0" id="clear-chat" title="Wipe History"><i
+                            class="fas fa-trash-alt fa-xs"></i></button>
+                    <button type="button" class="btn-close btn-close-white small shadow-none" id="chat-close"></button>
+                </div>
+            </div>
+
+            <div class="card-body p-3 overflow-auto" id="chat-stream" style="height: 380px; scroll-behavior: smooth;">
+            </div>
+
+            <div id="typing-indicator" class="px-3 py-2 d-none">
+                <div class="bg-light rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1 shadow-sm border">
+                    <span class="text-muted small italic">Architect is processing</span>
+                    <div class="typing-dots"><span>.</span><span>.</span><span>.</span></div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-transparent border-0 p-3">
+                <button class="btn btn-outline-success btn-sm rounded-pill px-4 fw-600 w-100 mb-3" id="quick-diag-btn"
+                    style="font-size: 0.75rem;">
+                    <i class="fas fa-bolt me-1"></i> Run Quick Diagnosis
+                </button>
+
+                <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white border">
+                    <input type="text" id="chat-input-field" class="form-control border-0 px-4 py-2 small shadow-none"
+                        placeholder="Message the Architect...">
+                    <button class="btn btn-success border-0 px-4" id="chat-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes floatBadge {
+                0% {
+                    transform: translateY(0px);
+                }
+
+                50% {
+                    transform: translateY(-5px);
+                }
+
+                100% {
+                    transform: translateY(0px);
+                }
+            }
+
+            #chat-welcome-badge {
+                animation: floatBadge 3s ease-in-out infinite;
+            }
+
+            /* Make the text extra crisp on the dark background */
+            .glass-ui p {
+                letter-spacing: 0.3px;
+            }
+
+            .pulse-dot {
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    opacity: 0.4;
+                }
+
+                50% {
+                    opacity: 1;
+                }
+
+                100% {
+                    opacity: 0.4;
+                }
+            }
+
+            .copy-btn:hover {
+                color: #1b4332 !important;
+                transform: scale(1.1);
+            }
+
+            /* 1. THE MISSING LINK: User Bubble Gradient */
+            .bg-user-msg {
+                background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%) !important;
+                color: white !important;
+            }
+
+            /* 2. Chat Stream Scrollbar (Hide it for a clean look) */
+            #chat-stream::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            #chat-stream::-webkit-scrollbar-thumb {
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 10px;
+            }
+
+            /* 3. Animations and Effects */
+            .pulse-dot {
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    opacity: 0.4;
+                }
+
+                50% {
+                    opacity: 1;
+                }
+
+                100% {
+                    opacity: 0.4;
+                }
+            }
+
+            .copy-btn {
+                transition: all 0.2s ease;
+            }
+
+            .copy-btn:hover {
+                color: #1b4332 !important;
+                transform: scale(1.2);
+            }
+
+            /* Typing Dots Animation */
+            .typing-dots span {
+                animation: blink 1.5s infinite;
+                font-weight: bold;
+            }
+
+            .typing-dots span:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .typing-dots span:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+            @keyframes blink {
+                0% {
+                    opacity: 0.1;
+                }
+
+                50% {
+                    opacity: 1;
+                }
+
+                100% {
+                    opacity: 0.1;
+                }
+            }
+        </style>
     </div>
 
     <script>
-        // Initialize and show all toasts on page load
-        document.addEventListener('DOMContentLoaded', function () {
-            var toastElList = [].slice.call(document.querySelectorAll('.toast'))
-            var toastList = toastElList.map(function (toastEl) {
-                return new bootstrap.Toast(toastEl, { autohide: true, delay: 5000 }).show()
-            })
-        })
-    </script> -->
+        // 1. Element Selection
+        const chatWrapper = document.getElementById('neural-chat-wrapper');
+        const chatToggle = document.getElementById('chat-toggle-btn');
+        const chatConsole = document.getElementById('chat-console');
+        const chatClose = document.getElementById('chat-close');
+        const chatSend = document.getElementById('chat-send-btn');
+        const chatInput = document.getElementById('chat-input-field');
+        const chatStream = document.getElementById('chat-stream');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const wipeOverlay = document.getElementById('wipe-overlay');
+        const clearBtn = document.getElementById('clear-chat');
+        const welcomeBadge = document.getElementById('chat-welcome-badge');
+        const closeBadge = document.getElementById('close-badge');
+
+        function appendMessage(role, text, isAnimated = false) {
+            const isAi = role === 'assistant' || role === 'ai';
+            const messageId = `msg-${Date.now()}`;
+
+            const bubble = `
+        <div class="${isAi ? 'mb-4 position-relative' : 'text-end mb-4'} animate__animated animate__fadeInUp">
+            ${isAi ? `<button onclick="copyMsg('${messageId}')" class="btn btn-link position-absolute top-0 end-0 p-2 text-muted copy-btn" style="z-index:1; opacity:0.6;"><i class="fas fa-copy small"></i></button>` : ''}
+            <div id="${messageId}" class="${isAi ? 'bg-white border text-dark' : 'bg-user-msg text-white shadow'} rounded-4 p-3 d-inline-block" 
+                 style="max-width: 88%; font-size: 0.85rem; line-height: 1.5; border-radius: ${isAi ? '4px 20px 20px 20px' : '20px 20px 4px 20px'} !important;">
+                ${isAnimated ? "" : text}
+            </div>
+        </div>`;
+
+            chatStream.innerHTML += bubble;
+            chatStream.scrollTop = chatStream.scrollHeight;
+
+            if (isAi && isAnimated) {
+                const target = document.getElementById(messageId);
+                let i = 0;
+                function typeWriter() {
+                    if (i < text.length) {
+                        target.innerHTML += text.charAt(i);
+                        i++;
+                        chatStream.scrollTop = chatStream.scrollHeight;
+                        setTimeout(typeWriter, 15);
+                    }
+                }
+                typeWriter();
+            }
+        }
+
+        // 3. Persistent History Loader
+        chatToggle.onclick = async () => {
+            chatConsole.classList.toggle('d-none');
+
+            // Only fetch when opening
+            if (!chatConsole.classList.contains('d-none')) {
+                chatStream.innerHTML = '<div class="text-center py-5"><div class="spinner-border spinner-border-sm text-success"></div></div>';
+                try {
+                    const res = await fetch('/get_chat_history');
+                    const history = await res.json();
+                    chatStream.innerHTML = ''; // Clear spinner
+
+                    if (history.length === 0) {
+                        appendMessage('assistant', "Hello! We are the LeafLens Development Team. How can we help you with your crop diagnostics today?");
+                    } else {
+                        history.forEach(m => appendMessage(m.role, m.content));
+                    }
+                } catch (e) {
+                    chatStream.innerHTML = '<div class="text-center py-5 small text-danger">Unable to load history.</div>';
+                    console.error("History Load Error:", e);
+                }
+            }
+        };
+
+        // 4. Send Message to Architect
+        chatSend.onclick = async () => {
+            const message = chatInput.value.trim();
+            if (!message || chatSend.disabled) return;
+
+            chatSend.disabled = true;
+            appendMessage('user', message, false); // User messages are always instant
+            chatInput.value = "";
+
+            typingIndicator.classList.remove('d-none'); // Show "Thinking..."
+            chatStream.scrollTop = chatStream.scrollHeight;
+
+            try {
+                const response = await fetch('/ask_admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+
+                typingIndicator.classList.add('d-none'); // Hide "Thinking..."
+
+                // TRIGGER: AI response with animation
+                appendMessage('assistant', data.reply, true);
+
+            } catch (error) {
+                typingIndicator.classList.add('d-none');
+                appendMessage('assistant', "The neural bridge is unstable. Please check your connection.", false);
+            } finally {
+                chatSend.disabled = false;
+            }
+        };
+
+        // 5. Global UI Controls
+        clearBtn.onclick = () => wipeOverlay.classList.remove('d-none');
+        document.getElementById('cancel-wipe-btn').onclick = () => wipeOverlay.classList.add('d-none');
+
+        document.getElementById('confirm-wipe-btn').onclick = async () => {
+            wipeOverlay.innerHTML = '<div class="spinner-border text-white"></div>'; // Loading state
+            await fetch('/delete_chat', { method: 'POST' });
+            wipeOverlay.classList.add('d-none');
+            chatStream.innerHTML = '<div class="text-center text-muted x-small py-5">Conversation Cleared</div>';
+
+            // Reset overlay for next time
+            setTimeout(() => { location.reload(); }, 1000);
+        };
+        // Add this under Section 5 (Global UI Controls)
+        chatClose.onclick = () => chatConsole.classList.add('d-none');
+
+        // Enter Key Support
+        chatInput.onkeypress = (e) => { if (e.key === "Enter") chatSend.click(); };
+
+        document.getElementById('quick-diag-btn').onclick = () => {
+            chatInput.value = "Analyze my most recent leaf upload and suggest treatment.";
+            chatSend.click();
+        };
+        window.copyMsg = (id) => {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            const btn = event.currentTarget;
+            btn.innerHTML = '<i class="fas fa-check text-success small"></i>';
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy small"></i>'; }, 2000);
+        };
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                // Only show if the chat console is currently hidden
+                if (chatConsole.classList.contains('d-none')) {
+                    welcomeBadge.classList.remove('d-none');
+                }
+            }, 3000);
+        });
+
+        // 2. Hide badge when the chat is opened
+        chatToggle.addEventListener('click', () => {
+            welcomeBadge.classList.add('d-none');
+        });
+
+        // 3. Manual close
+        closeBadge.onclick = (e) => {
+            e.stopPropagation(); // Prevent opening the chat
+            welcomeBadge.classList.add('d-none');
+        };
+    </script>
 </body>
 
 </html>

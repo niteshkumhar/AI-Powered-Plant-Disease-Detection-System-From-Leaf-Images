@@ -14,13 +14,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: 'Inter', sans-serif !important; /* APPLY INTER FONT */
+        font-family: 'Inter', sans-serif !important;
+        /* APPLY INTER FONT */
         animation: fadeInUp 0.8s ease-out;
     }
 
     @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     /* --- AUTH CARD --- */
@@ -36,14 +44,16 @@
 
     /* --- TYPOGRAPHY (MATURE STYLE) --- */
     .auth-card h3 {
-        font-weight: 700; /* BOLD LIKE LOGIN */
+        font-weight: 700;
+        /* BOLD LIKE LOGIN */
         letter-spacing: -0.5px;
         color: #1a1a1a;
     }
 
     .label-custom {
         font-size: 0.7rem;
-        font-weight: 800; /* EXTRA BOLD LABELS */
+        font-weight: 800;
+        /* EXTRA BOLD LABELS */
         letter-spacing: 1.5px;
         color: #6c757d;
         margin-bottom: 8px;
@@ -72,7 +82,8 @@
         color: white;
         font-weight: 700;
         padding: 14px;
-        border-radius: 50px; /* PILL SHAPE */
+        border-radius: 50px;
+        /* PILL SHAPE */
         transition: 0.3s;
         letter-spacing: 0.5px;
     }
@@ -84,13 +95,31 @@
     }
 
     /* --- VALIDATION STATES --- */
-    .progress-bar-danger { background-color: #ff4757; }
-    .progress-bar-warning { background-color: #ffa502; }
-    .progress-bar-info { background-color: #2e86de; }
-    .progress-bar-success { background-color: #2ed573; }
+    .progress-bar-danger {
+        background-color: #ff4757;
+    }
 
-    .valid-input { background-color: #f1f8f5 !important; border: 1px solid #2d6a4f !important; }
-    .invalid-input { background-color: #fff5f5 !important; border: 1px solid #ff4757 !important; }
+    .progress-bar-warning {
+        background-color: #ffa502;
+    }
+
+    .progress-bar-info {
+        background-color: #2e86de;
+    }
+
+    .progress-bar-success {
+        background-color: #2ed573;
+    }
+
+    .valid-input {
+        background-color: #f1f8f5 !important;
+        border: 1px solid #2d6a4f !important;
+    }
+
+    .invalid-input {
+        background-color: #fff5f5 !important;
+        border: 1px solid #ff4757 !important;
+    }
 </style>
 
 <div class="auth-wrapper">
@@ -103,31 +132,45 @@
             <h3 class="mb-1">Join LeafLens AI</h3>
             <p class="text-secondary small">Empowering farmers with AI</p>
         </div>
-
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
         <form action="{{ url_for('register') }}" method="post">
             <div class="mb-4">
                 <label class="label-custom d-block">Email Address</label>
-                <input type="email" id="regEmail" name="email" class="form-control" placeholder="name@example.com" required>
+                <input type="email" id="regEmail" name="email" class="form-control" placeholder="name@example.com"
+                    required>
             </div>
 
             <div class="mb-3">
                 <label class="label-custom d-block">Choose Password</label>
                 <div class="position-relative">
-                    <input type="password" id="regPassword" name="password" class="form-control" placeholder="••••••••" required style="padding-right: 45px;">
+                    <input type="password" id="regPassword" name="password" class="form-control" placeholder="••••••••"
+                        required style="padding-right: 45px;">
                     <i class="far fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted toggle-icon"
                         data-target="regPassword" style="cursor: pointer; z-index: 10;"></i>
                 </div>
-                
+
                 <div class="progress mt-2" style="height: 5px; border-radius: 10px; background-color: #eee;">
-                    <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%; transition: 0.4s;"></div>
+                    <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%; transition: 0.4s;">
+                    </div>
                 </div>
-                <p id="strengthText" class="small fw-bold mt-1 text-muted" style="font-size: 0.65rem; text-transform: uppercase;"></p>
+                <p id="strengthText" class="small fw-bold mt-1 text-muted"
+                    style="font-size: 0.65rem; text-transform: uppercase;"></p>
             </div>
 
             <div class="mb-4">
                 <label class="label-custom d-block">Confirm Password</label>
                 <div class="position-relative">
-                    <input type="password" name="confirm_password" id="confirmPassword" class="form-control" placeholder="••••••••" required style="padding-right: 45px;">
+                    <input type="password" name="confirm_password" id="confirmPassword" class="form-control"
+                        placeholder="••••••••" required style="padding-right: 45px;">
                     <i class="far fa-eye position-absolute top-50 end-0 translate-middle-y me-3 text-muted toggle-icon"
                         data-target="confirmPassword" style="cursor: pointer; z-index: 10;"></i>
                 </div>
