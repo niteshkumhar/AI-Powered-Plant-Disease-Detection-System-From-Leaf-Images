@@ -2,7 +2,7 @@ from app import app, db, User
 
 with app.app_context():
     # REPLACE THIS with the email you actually use to log in
-    target_email = 'admin123@example.com' 
+    target_email = 'leaflensai00@gmail.com' 
     
     user = User.query.filter_by(email=target_email).first()
     
@@ -12,3 +12,5 @@ with app.app_context():
         print(f"SUCCESS: {target_email} is now a permanent Admin!")
     else:
         print(f"ERROR: No user found with email {target_email}. Please register first!")
+
+       

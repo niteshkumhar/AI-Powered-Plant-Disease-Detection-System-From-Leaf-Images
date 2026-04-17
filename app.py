@@ -52,10 +52,8 @@ else:
     try:
         # STEP A: THE HANDSHAKE (Must happen first!)
         genai.configure(api_key=api_key)
-        # print("🔑 Authentication Handshake... Complete.")
 
         # STEP B: DISCOVERY (Authorized to see models now)
-        # print("🔍 Optimizing Neural Engine for Speed...")
         models = [m.name for m in genai.list_models() if 'generateContent' in m.supported_generation_methods]
         
         if models:
