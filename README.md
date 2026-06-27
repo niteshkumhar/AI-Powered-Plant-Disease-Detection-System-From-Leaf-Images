@@ -14,7 +14,7 @@ LeafLens AI is an advanced, end-to-end computer vision and web application engin
 *The live prediction verification interface executing advanced pattern classification on crop foliage.*
 ![Diagnosis Interface](screenshots/diagnostic_report.png)
 
-### 3. Leafliy AI Copilot (Draggable Chat Widget)
+### 3. Leafliy AI Copilot 
 *The highly flexible, spatial-aware AI chatbot helping farmers navigate treatment timelines dynamically.*
 ![AI Architect Window](screenshots/leafliy_copilot.png)
 
