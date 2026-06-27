@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Access Issue - LeafLens AI{% endblock %}
+
+{% block content %}
+<style>
+    .report-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .report-card {
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 450px;
+        padding: 40px;
+    }
+
+    .form-control {
+        border: 0;
+        border-radius: 16px;
+        padding: 14px 20px;
+        background-color: #f0f4f8; /* Matches your input-bg */
+        transition: 0.3s;
+    }
+
+    .form-control:focus {
+        background-color: #e8f0f7;
+        box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.1);
+    }
+</style>
+
+<div class="report-wrapper">
+    <div class="report-card animate__animated animate__fadeIn">
+        <div class="text-center mb-4">
+            <div class="bg-success bg-opacity-10 d-inline-flex p-3 rounded-circle mb-3">
+                <i class="fas fa-headset fa-2x text-success"></i>
+            </div>
+            <h3 class="fw-bold text-dark">Contact Support</h3>
+            <p class="text-muted small">Send a message to the Architect team</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} small rounded-3 p-2 text-center">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('report_issue') }}" method="POST">
+            <div class="mb-3">
+                <label class="small fw-bold text-muted mb-2 text-uppercase" style="letter-spacing: 1px;">Your Registered Email</label>
+                <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="small fw-bold text-muted mb-2 text-uppercase" style="letter-spacing: 1px;">Describe the Issue</label>
+                <textarea name="issue" class="form-control" rows="4" placeholder="Example: My account was blocked but I have valid scans..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 rounded-pill py-3 fw-bold shadow-sm">
+                Send Support Message
+            </button>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('login') }}" class="text-muted small text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Login
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

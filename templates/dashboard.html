@@ -236,7 +236,7 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     {% for category, message in messages %}
-    {% if category != 'tracker_error' %} <div
+    {% if category != 'tracker_error' and category != 'prediction_error' %} <div
         class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm p-3 mb-4 animate__animated animate__fadeInDown"
         role="alert">
         <div class="d-flex align-items-center">
@@ -306,7 +306,16 @@
 
                         <input type="file" name="image" id="file-input" class="d-none" required accept="image/*">
                     </label>
-
+                    <div class="mt-2">
+                        {% with messages = get_flashed_messages(category_filter=["prediction_error"]) %}
+                        {% for message in messages %}
+                        <div
+                            class="text-danger small fw-bold prediction-error-msg animate__animated animate__headShake">
+                            <i class="fas fa-exclamation-triangle me-1"></i> {{ message }}
+                        </div>
+                        {% endfor %}
+                        {% endwith %}
+                    </div>
                     <button type="submit" class="btn btn-success w-100 rounded-pill py-3 mt-4 fw-bold shadow-sm"
                         id="btn-predict">
                         Initialize AI Prediction
@@ -361,7 +370,8 @@
                     <div class="intel-card h-100 animate__animated animate__fadeIn">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h5 class="fw-bold text-dark mb-0">Plant Health Distribution</h5>
-                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill x-small px-3">Live</span>
+                            <span
+                                class="badge bg-success bg-opacity-10 text-success rounded-pill x-small px-3">Live</span>
                         </div>
 
                         <div class="row align-items-center">

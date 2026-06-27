@@ -13,7 +13,9 @@ from datetime import date
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
 import google.generativeai as genai
-
+import webbrowser
+from threading import Timer
+from datetime import timedelta
 
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2' 
 os.environ['SQLALCHEMY_SILENCE_UBER_WARNING'] = '1'
@@ -26,6 +28,7 @@ app = Flask(__name__)
 
 # Replace hardcoded strings with os.getenv()
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(minutes=5)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
@@ -69,64 +72,44 @@ else:
 
     except Exception as e:
         print(f"❌ Initialization failed: {e}")
-        
-# --- 2. CHATBOT ROUTE ---
-@app.route('/ask_admin', methods=['POST'])
-def ask_admin():
-    if not current_user.is_authenticated:
-        return jsonify({"reply": "Session expired. Please log in again."}), 401
 
-    # 1. DATA GATHERING: Get the latest scan from this specific user
-    latest_scan = PredictionHistory.query.filter_by(user_id=current_user.id).order_by(PredictionHistory.timestamp.desc()).first()
-
-    scan_info = "No recent scans found."
-    if latest_scan:
-        # Clean up the text (e.g., "Tomato___Early_blight" becomes "Tomato Early blight")
-        clean_result = latest_scan.prediction_text.replace("___", " ").replace("_", " ")
-        
-        display_confidence = latest_scan.confidence
-        if display_confidence <= 1.0:
-            display_confidence *= 100
-
-        scan_info = (
-            f"The user's most recent scan identified: {clean_result}. "
-            f"The detection confidence was {display_confidence:.1f}%."
-        )
-
-    user_message = request.json.get("message")
+def get_gemini_prediction(image_path):
+    if not ai_model: 
+        return "Error___Model_Not_Loaded", 0.0
     
-    # 2. SAVE USER MESSAGE: Ensure it's pinned to their ID
-    new_msg = ChatMessage(user_id=current_user.id, role='user', content=user_message)
-    db.session.add(new_msg)
-
-    # 3. CONSOLIDATED PROMPT: Giving the AI its 'Brain' and 'Eyes'
-    system_instructions = (
-        "Role: You are 'The Architect', Lead Developer of the LeafLens Team in Ahmedabad. "
-        "Tone: Professional, expert, and highly concise. "
-        "Rule 1: NEVER say you cannot see files or images. We have already provided the scan data to you. "
-        "Rule 2: Keep responses under 50 words unless specifically asked for a detailed guide. "
-        "Rule 3: Use 'We' (the team) instead of 'I'. "
-        f"DATA: {scan_info} "
-        "Format: Jump directly into the answer. No 'Greetings from the team' fluff unless it's the first message."
+    img = Image.open(image_path)
+    
+    # 🆕 FORCE GEMINI TO STICK ONLY TO YOUR VALID CLASSES
+    prompt = (
+        "TASK: Analyze this agricultural leaf specimen image.\n"
+        "1. If the image does NOT contain a plant leaf (e.g., human face, object, car), return exactly: INVALID\n"
+        "2. If it IS a plant leaf, you MUST categorize it into one of these exact classes only:\n"
+        "   - 'Strawberry___healthy'\n"
+        "   - 'Strawberry___Leaf_scorch'\n"
+        "   - 'Tomato___Bacterial_spot'\n"
+        "   - 'Tomato___Early_blight'\n"
+        "   - 'Squash___Powdery_mildew'\n"
+        "   - 'Soybean___healthy'\n"
+        "   (List your remaining dataset classes exactly here...)\n\n"
+        "CRITICAL: Do not invent names like 'Leaf spot' or change underscores. Return EXACTLY: 'Class_Name|0.95'"
     )
     
     try:
-        # THE FIX: We now pass the combined instructions and user message
-        full_query = f"{system_instructions}\n\nFarmer's Question: {user_message}\n\nArchitect's Concise Response:"
-        response = ai_model.generate_content(full_query)
-        ai_reply = response.text
-
-        # 4. SAVE AI RESPONSE: Persistent history
-        new_reply = ChatMessage(user_id=current_user.id, role='assistant', content=ai_reply)
-        db.session.add(new_reply)
-        db.session.commit()
-
-        return jsonify({"reply": ai_reply})
+        response = ai_model.generate_content([prompt, img])
+        res_text = response.text.strip()
+        
+        if "INVALID" in res_text.upper():
+            return "INVALID", 0.0
+            
+        if '|' in res_text:
+            parts = res_text.split('|')
+            return parts[0].strip(), float(parts[1])
+        
+        return res_text, 0.95
 
     except Exception as e:
-        print(f"Neural Error: {e}")
-        db.session.rollback() # Safety first!
-        return jsonify({"reply": "The Leaflens AI is currently unstable. Please try again shortly."}), 500
+        print(f"Neural Bridge Failure: {e}")
+        return "Analysis_Error", 0.0
 
 # NEW ROUTE: Load chat on login
 @app.route('/get_chat_history')
@@ -319,7 +302,8 @@ def login():
                 return redirect(url_for('login'))
             
             # If not an admin, proceed with normal user login
-            login_user(user)
+            session.permanent = True  # Activates the 5-minute timeout rule
+            login_user(user, remember=False)
             # flash('Welcome back to LeafLens AI!', 'success')
             return redirect(url_for('dashboard'))
         
@@ -398,7 +382,7 @@ def register():
 
                 <div style="background-color: #f1f8f5; padding: 25px; text-align: center; border-top: 1px solid #e1e8e5;">
                     <p style="font-size: 0.8rem; color: #999; margin: 0; line-height: 1.5;">
-                        &copy; 2026 LeafLens AI | Developed by Nitesh, Vaibhav & Risheet<br>
+                        &copy; 2026 LeafLens AI | Developed by Nitesh Kumhar<br>
                         FCAIT Integrated M.Sc(IT) | Ahmedabad, Gujarat
                     </p>
                 </div>
@@ -462,43 +446,53 @@ def dashboard():
 @app.route('/predict', methods=['POST'])
 @login_required
 def predict():
-    if model is None or not class_names:
-        flash("Model is not loaded properly. Please check server logs.")
-        return redirect(url_for('dashboard'))
-    
+    # 1. Capture the uploaded file
     file = request.files.get('image')
     if not file or file.filename == '':
-        flash('No file selected')
+        flash('No file selected. Please choose a leaf image.', 'prediction_error')
         return redirect(url_for('dashboard'))
 
     try:
+        # 2. Securely save the file to your uploads folder
         filename = secure_filename(file.filename)
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
 
-        processed_image = preprocess_image(filepath)
-        prediction = model.predict(processed_image)
-        predicted_class_index = np.argmax(prediction, axis=1)[0]
-        confidence = float(np.max(prediction))
-        predicted_class_name = class_names[predicted_class_index]
+        # 3. Trigger the Neural Bridge (Gemini AI)
+        # Note: We use 'res_text' here to match the check below
+        res_text, conf = get_gemini_prediction(filepath)
 
-        # Save to history
+        # 4. THE VALIDATION GATE: This creates your red error box
+        if res_text == "INVALID" or res_text == "Analysis_Error":
+            if os.path.exists(filepath):
+                os.remove(filepath) # Clean up non-leaf photos
+            
+            # Category must be 'prediction_error' to trigger the red box in your dashboard
+            flash('Prediction Error : Pls Uplode leaf Img Only', 'prediction_error') 
+            return redirect(url_for('dashboard'))
+
+        # 5. DATA PERSISTENCE: Save the valid scan to history
         new_prediction = PredictionHistory(
             user_id=current_user.id,
             image_filename=filename,
-            prediction_text=predicted_class_name,
-            confidence=confidence
+            prediction_text=res_text,
+            confidence=conf
         )
         db.session.add(new_prediction)
         db.session.commit()
 
+        # 6. FEEDBACK LOGIC: Show modal for new users
         if not current_user.feedback_given:
             session['show_feedback'] = True
-        return redirect(url_for('disease_info', disease_name=predicted_class_name))
-    except Exception as e:
-        flash(f'An error occurred: {e}')
-        return redirect(url_for('dashboard'))
+            
+        # 7. SUCCESS: Send the user to their detailed report
+        return redirect(url_for('disease_info', disease_name=res_text))
 
+    except Exception as e:
+        # Diagnostic logging for your PythonAnywhere console
+        print(f"Deployment Runtime Error: {e}")
+        flash('Image Error : Please Uplode leaf Img Only', 'prediction_error')
+        return redirect(url_for('dashboard'))
 # --- ADMIN PANEL ROUTES (Added) ---
 
 @app.route('/admin-login', methods=['GET', 'POST'])
@@ -519,7 +513,8 @@ def admin_login():
         
         if user and user.check_password(request.form['password']):
             if user.is_admin:
-                login_user(user)
+                session.permanent = True  # Activates the 5-minute timeout rule
+                login_user(user, remember=False)
                 return redirect(url_for('admin.index'))
             else:
                 flash('Access Denied: This portal is for Administrators only.', 'danger')
@@ -590,11 +585,19 @@ def compare():
 @app.route('/disease/<disease_name>')
 @login_required
 def disease_info(disease_name):
-    # This is a placeholder. You should populate the DiseaseInfo table in the admin panel.
-    info = DiseaseInfo.query.filter_by(disease_name=disease_name).first()
+    # 1. Clean up common AI naming variations (replace spaces with underscores)
+    clean_name = disease_name.replace(' ', '_')
+    
+    # 2. Add an alias rule: if the AI says Leaf_spot or Leaf_Scorch, map it to your DB entry
+    if "Strawberry" in clean_name and ("spot" in clean_name.lower() or "scorch" in clean_name.lower()):
+        clean_name = "Strawberry___Leaf_scorch"
+
+    # 3. Now search the database with the cleaned name
+    info = DiseaseInfo.query.filter_by(disease_name=clean_name).first()
+    
     if not info:
         info = DiseaseInfo(
-            disease_name=disease_name.replace('___', ' ').replace('_', ' '),
+            disease_name=clean_name.replace('___', ' ').replace('_', ' '),
             symptoms="Information coming soon.",
             cause="Unknown",
             treatment="Consult an expert.",
@@ -796,8 +799,38 @@ def skip_feedback():
     except Exception as e:
         db.session.rollback()
         return jsonify({"status": "error"}), 500
+
+@app.route('/report-issue', methods=['GET', 'POST'])
+def report_issue():
+    if request.method == 'POST':
+        user_email = request.form.get('email')
+        user_issue = request.form.get('issue')
         
+        # This sends the email to YOU (the MAIL_USERNAME in your .env)
+        try:
+            msg = Message('LeafLens Support Ticket: Blocked/Deleted User', 
+                          recipients=[os.getenv('MAIL_USERNAME')])
+            msg.body = f"URGENT SUPPORT REQUEST\n\nUser Email: {user_email}\nDescription: {user_issue}\n\nSent via LeafLens Public Support Tunnel."
+            mail.send(msg)
+            flash('Message sent! Devloper and the team will review your request.', 'success')
+        except Exception as e:
+            print(f"Support Tunnel Error: {e}")
+            flash('Mail server busy. Please try again later.', 'danger')
+            
+        return redirect(url_for('login'))
+        
+    return render_template('report_issue.html')
+       
+def open_browser():
+    """Automatically opens the default web browser to our custom URL"""
+    webbrowser.open_new("http://leaflens.local:5000/")
+
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    # 🆕 Check if this is the main process or the reloader child process.
+    # This prevents opening a new browser window every time you make a code change!
+    if not os.environ.get("WERKZEUG_RUN_MAIN"):
+        Timer(1.2, open_browser).start()
+    
+    # 2. Run application execution loop normally with debug mode active
+    app.run(host='0.0.0.0', port=5000, debug=True)    

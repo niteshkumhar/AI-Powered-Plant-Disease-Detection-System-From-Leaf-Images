@@ -131,7 +131,7 @@
             <button type="submit" id="signInBtn" class="btn btn-auth w-100 mb-4 shadow-sm">
                 <span id="btnSpinner" class="spinner-border spinner-border-sm d-none me-2" role="status"
                     aria-hidden="true"></span>
-                <span id="btnText">Sign In</span>
+                <span id="btnText">Log In</span>
             </button>
             <div class="text-center mb-4">
                 <a href="{{ url_for('forgot_password') }}" class="text-dark text-decoration-none"
@@ -144,6 +144,12 @@
                 <p class="small text-muted mb-0">Don't have an account?
                     <a href="{{ url_for('register') }}" class="text-success fw-bold text-decoration-none">Create
                         Account</a>
+                </p>
+            </div>
+            <div class="text-center mt-3">
+                <p style="font-size: 0.75rem;" class="text-muted">
+                    Account disabled? <a href="{{ url_for('report_issue') }}"
+                        class="text-success fw-bold text-decoration-none">Contact Support</a>
                 </p>
             </div>
 
