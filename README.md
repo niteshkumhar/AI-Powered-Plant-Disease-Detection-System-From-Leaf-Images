@@ -106,7 +106,7 @@ Follow these exact steps to set up and run the LeafLens AI development environme
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/niteshkumhar/Plant-Disease-App-Demo.git](https://github.com/niteshkumhar/Plant-Disease-App-Demo.git)
+git clone [https://github.com/niteshkumhar/AI-Powered-Plant-Disease-Detection-System-From-Leaf-Images.git](https://github.com/niteshkumhar/AI-Powered-Plant-Disease-Detection-System-From-Leaf-Images.git)
 cd Plant-Disease-App-Demo
 ```
 ### 2. Configure Your Virtual Environment
